@@ -1155,7 +1155,8 @@ const navyBar = () => S.dark && !S.exporting ? '#7c93d6' : '#1f3864';
 function colorTable(title, items, color, h1, h2, o = {}) {
   const body = items.length ? items.map(([k, v], i) => {
     const st = (i === 0 && o.first) ? 'background:#fde047;color:#111;font-weight:700' : `background:${color}1f`;
-    const click = o.col ? `data-c="${esc(o.col)}" data-v="${esc(k)}" onclick="${o.reinc ? 'reincPick' : 'ofPick'}(this)" title="Clique para ver os BAs" class="cursor-pointer hover:brightness-90"`
+    const click = o.go ? `data-c1="${esc(o.go)}" data-v1="${esc(k)}" onclick="irDados(this)" title="Clique para ver os BAs na aba Dados" class="cursor-pointer hover:brightness-90"`
+      : o.col ? `data-c="${esc(o.col)}" data-v="${esc(k)}" onclick="${o.reinc ? 'reincPick' : 'ofPick'}(this)" title="Clique para ver os BAs" class="cursor-pointer hover:brightness-90"`
       : o.key ? `data-k="${o.key}" data-l="${esc(h1)}" data-v="${esc(k)}" onclick="ofPick(this)" title="Clique para ver os BAs" class="cursor-pointer hover:brightness-90"` : '';
     return `<tr ${click} style="${st}"><td class="px-2 py-1 border-t border-white/40 dark:border-slate-900/50" title="${esc(k)}">${esc(trunc(k, 38))}</td><td class="px-2 py-1 text-right font-semibold tabular-nums border-t border-white/40 dark:border-slate-900/50" ${o.heat ? hs(o.heat(v)) : ''}>${fmt(v)}</td></tr>`;
   }).join('') : `<tr><td colspan="2" class="px-2 py-4 text-center text-slate-500">Sem dados no recorte</td></tr>`;
@@ -1258,7 +1259,7 @@ function renderPainel() {
     }, 'Gráfico ABERTAS TOTAL por setor');
   });
   const cel = R.cabo2 ? countBy(F, r => r[R.cabo2], 2).slice(0, 14) : [];
-  h += `<div class="space-y-4">${R.cabo2 ? colorTable('CÉLULAS OFENSORAS', cel, TCOL.navy, 'SETOR - CÉLULAS (cabo secundário)', 'BAs', { heat: heatCell }) : ''}${R.logr ? colorTable('LOGRADOUROS COM CONCENTRAÇÃO', countBy(F, r => r[R.logr], 2).slice(0, 12), TCOL.gold, 'LOGRADOURO', 'BAs', { heat: heatCdo }) : ''}</div></div>`;
+  h += `<div class="space-y-4">${R.cabo2 ? colorTable('CÉLULAS OFENSORAS', cel, TCOL.navy, 'SETOR - CÉLULAS (cabo secundário)', 'BAs', { heat: heatCell, go: R.cabo2 }) : ''}${R.logr ? colorTable('LOGRADOUROS COM CONCENTRAÇÃO', countBy(F, r => r[R.logr], 2).slice(0, 12), TCOL.gold, 'LOGRADOURO', 'BAs', { heat: heatCdo, go: R.logr }) : ''}</div></div>`;
   // pivot setor x estado
   const est = [...new Set(F.map(r => r[R.estado]).filter(Boolean))];
   const pref = ['Atribuído', 'Em deslocamento', 'Em execução', 'Não atribuído', 'Recebido'];
@@ -1266,7 +1267,7 @@ function renderPainel() {
   const pv = new Map(); const ct = {};
   for (const r of F) { const s = r[R.setor], e = r[R.estado]; if (!s) continue; const o = pv.get(s) || { t: 0 }; o[e] = (o[e] || 0) + 1; o.t++; pv.set(s, o); ct[e] = (ct[e] || 0) + 1; }
   const rowsP = [...pv.entries()].sort((a, b) => b[1].t - a[1].t); const mx = rowsP.length ? rowsP[0][1].t : 0;
-  h += `<div class="card p-4"><div class="font-semibold text-sm mb-2">ACOMPANHAMENTO - ABERTAS · setor × estado</div><div class="overflow-auto max-h-[34rem] rounded-xl border border-slate-200 dark:border-slate-700"><table class="w-full text-sm"><thead class="sticky top-0 text-white" style="background:#14284b"><tr><th class="text-left px-3 py-2">Setor</th>${est.map(e => `<th class="text-right px-3 py-2 whitespace-nowrap">${esc(e)}</th>`).join('')}<th class="text-right px-3 py-2">Total geral</th></tr></thead><tbody>${rowsP.map(([s, o]) => `<tr class="border-t border-slate-100 dark:border-slate-800"><td class="px-3 py-1.5 font-medium whitespace-nowrap">${esc(s)}</td>${est.map(e => `<td class="text-right px-3 py-1.5 tabular-nums">${o[e] || ''}</td>`).join('')}<td class="text-right px-3 py-1.5 font-bold tabular-nums" ${o.t >= mx * 0.85 ? hs(['#fde047', '#111']) : ''}>${o.t}</td></tr>`).join('')}<tr class="border-t-2 border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-800 font-bold"><td class="px-3 py-2">Total geral</td>${est.map(e => `<td class="text-right px-3 py-2 tabular-nums">${ct[e] || ''}</td>`).join('')}<td class="text-right px-3 py-2 tabular-nums">${F.length}</td></tr></tbody></table></div></div>`;
+  h += `<div class="card p-4"><div class="font-semibold text-sm mb-2">ACOMPANHAMENTO - ABERTAS · setor × estado</div><div class="overflow-auto max-h-[34rem] rounded-xl border border-slate-200 dark:border-slate-700"><table class="w-full text-sm"><thead class="sticky top-0 text-white" style="background:#14284b"><tr><th class="text-left px-3 py-2">Setor</th>${est.map(e => `<th class="text-right px-3 py-2 whitespace-nowrap cursor-pointer hover:underline" data-c1="${esc(R.estado)}" data-v1="${esc(e)}" onclick="irDados(this)" title="Clique para ver os BAs deste estado na aba Dados">${esc(e)}</th>`).join('')}<th class="text-right px-3 py-2">Total geral</th></tr></thead><tbody>${rowsP.map(([s, o]) => `<tr class="border-t border-slate-100 dark:border-slate-800"><td class="px-3 py-1.5 font-medium whitespace-nowrap cursor-pointer hover:underline" data-c1="${esc(R.setor)}" data-v1="${esc(s)}" onclick="irDados(this)" title="Clique para ver os BAs deste setor na aba Dados">${esc(s)}</td>${est.map(e => o[e] ? `<td class="text-right px-3 py-1.5 tabular-nums cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800" data-c1="${esc(R.setor)}" data-v1="${esc(s)}" data-c2="${esc(R.estado)}" data-v2="${esc(e)}" onclick="irDados(this)" title="Clique para ver estes BAs na aba Dados">${o[e]}</td>` : `<td class="px-3 py-1.5"></td>`).join('')}<td class="text-right px-3 py-1.5 font-bold tabular-nums cursor-pointer" data-c1="${esc(R.setor)}" data-v1="${esc(s)}" onclick="irDados(this)" title="Clique para ver os BAs deste setor na aba Dados" ${o.t >= mx * 0.85 ? hs(['#fde047', '#111']) : ''}>${o.t}</td></tr>`).join('')}<tr class="border-t-2 border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-800 font-bold"><td class="px-3 py-2">Total geral</td>${est.map(e => `<td class="text-right px-3 py-2 tabular-nums">${ct[e] || ''}</td>`).join('')}<td class="text-right px-3 py-2 tabular-nums">${F.length}</td></tr></tbody></table></div></div>`;
   el.innerHTML = h; plan.forEach(f => f());
 }
 
@@ -1489,6 +1490,16 @@ function posSet(k, v) { const F = S.posF; F[k] = F[k] === v ? '' : v; renderActi
 function posCard(tipo, cat) { const F = S.posF; if (F.tipo === tipo && F.cat === cat) { F.tipo = ''; F.cat = ''; } else { F.tipo = tipo; F.cat = cat; } renderActive(); }
 function posClear() { S.posF = { op: '', tipo: '', cat: '', enc: '' }; renderActive(); }
 /* leva a BA para a aba Dados (tira os filtros da barra e o "somente abertas", busca pelo número da BA) */
+/* clique no Painel: aplica o(s) filtro(s) da linha/célula e abre a aba Dados com os BAs */
+function irDados(el) {
+  const d = el.dataset, ps = [];
+  for (const i of [1, 2]) if (d['c' + i] && d['v' + i]) ps.push([d['c' + i], d['v' + i]]);
+  if (!ps.length) return;
+  for (const [c, v] of ps) { S.filters = S.filters.filter(x => !(x.col === c && (x.op === 'eq' || x.op === 'in'))); S.filters.push({ col: c, op: 'eq', val: v }); }
+  S.search = ''; const sb = $('#search'); if (sb) sb.value = ''; S.page = 1; S.tab = 'tabela';
+  buildTelBar(); buildTabs(); refresh(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  toast('Filtrado: ' + ps.map(p => p[1]).join(' · ') + ' · para tirar, clique no × do filtro');
+}
 function posDados(ba) {
   S.filters = []; S.dateFrom = S.dateTo = null; if (S.tel) { S.tel.openOnly = false; S.tel.naf = ''; }
   S.search = String(ba).toLowerCase(); $('#search').value = ba; S.page = 1; S.tab = 'tabela';
