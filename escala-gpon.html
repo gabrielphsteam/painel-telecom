@@ -389,8 +389,9 @@ footer{color:var(--muted);font-size:12px;text-align:center}
     folgaSabDom: 2, folgaDomSeg: 1,
     casadaMin: 1, casada100Max: 2,
     groups: { GLAUCO: 'atend', AURELIANO: 'atend', TAYNA: 'atend', JORGE: 'atend', ELIAS: 'atend', FERNANDO: 'atend', RHONIS: 'atend', LENILTON: 'monit', WELLINGTON: 'monit', LEANDRO: 'plan', 'PAULO ENOQUE': 'plan', GABRIEL: 'sup' },
-    // duplas: nunca folgam juntas (todo dia pelo menos 1 trabalha); em "umSo" exatamente 1 trabalha (sábado os dois podem)
-    pairs: [{ a: 'LENILTON', b: 'WELLINGTON', umSo: { dom: true, fer: true } }, { a: 'LEANDRO', b: 'PAULO ENOQUE', umSo: { dom: true, fer: true } }],
+    // duplas: nunca folgam juntas (todo dia pelo menos 1 trabalha), exceto nos dias de "folgaOk"; em "umSo" exatamente 1 trabalha (sábado os dois podem)
+    // Leandro x Paulo podem folgar juntos no domingo: Planilhas não entra no domingo e Gabriel cobre
+    pairs: [{ a: 'LENILTON', b: 'WELLINGTON', umSo: { dom: true, fer: true } }, { a: 'LEANDRO', b: 'PAULO ENOQUE', umSo: { fer: true }, folgaOk: { dom: true } }],
     supCover: false,
     folgasMin: 4, folgasMax: 7, folgaUtilMax: 2,
     estPorDia: 2, intMin: 1, fdsUmAte20: true, presSemCor: 'NOR', jornadaOn: true, folgaUtilRegra: true,
@@ -637,7 +638,7 @@ footer{color:var(--muted);font-size:12px;text-align:center}
       days.forEach((d, di) => {
         const k = kind(d.date), a = st(A, di), b = st(B, di);
         if (livre(d.date) || !a || !b) return;
-        if (pr.nuncaFolga !== false && a === 'FOLGA' && b === 'FOLGA')
+        if (pr.nuncaFolga !== false && !(pr.folgaOk || {})[k] && a === 'FOLGA' && b === 'FOLGA')
           add({ rule: 'par', sev: 'erro', title: short(people[A].name) + ' e ' + short(people[B].name) + ' de folga juntos em ' + fmtW(d.date),
             detail: people[A].name + ' e ' + people[B].name + ' estão de FOLGA no mesmo dia (' + fmtW(d.date) + '). Essa dupla nunca folga junta: pelo menos 1 dos dois precisa trabalhar.',
             people: [A, B], dates: [d.date] }, [[A, di], [B, di]]);
@@ -923,6 +924,11 @@ if (!store.get('mig6', 0)) {
   state.rules.fdsUmAte20 = true;
   if (store.get('rules2', null)) store.set('rules2', state.rules); store.set('mig6', 1);
 }
+// 29/11 (opção 2): Leandro e Paulo podem folgar juntos no domingo (Gabriel cobre Planilhas)
+if (!store.get('mig7', 0)) {
+  state.rules.pairs = JSON.parse(JSON.stringify(E.DEFAULT_RULES.pairs));
+  if (store.get('rules2', null)) store.set('rules2', state.rules); store.set('mig7', 1);
+}
 (function restoreGen() {
   const gen = store.get('gen', []), lastEnd = () => { const L = state.base[state.base.length - 1]; return L.days[L.days.length - 1].date; };
   gen.sort((a, b) => a.days[0].date < b.days[0].date ? -1 : 1).forEach(g => { if (g.days[0].date > lastEnd()) state.base.push(g); });
@@ -1165,7 +1171,7 @@ function renderRules() {
   const team = store.get('team', { added: [], removed: [] });
   const removidos = team.removed.length ? `<div class="muted" style="font-size:12px">Fora dos rascunhos: ${team.removed.map((n, i) => `${esc(n)} <button class="chip" type="button" data-tmback="${i}">Voltar</button>`).join(' ')}</div>` : '';
   const dl = { sab: 'Sáb', dom: 'Dom', fer: 'Fer', util: 'Útil' };
-  const pairs = R.pairs.map((pr, i) => `<div style="font-size:13px"><b>${esc(pr.a)} × ${esc(pr.b)}</b><br><label><input type="checkbox" data-pair="${i}" data-pnf="1" ${pr.nuncaFolga !== false ? 'checked' : ''}> nunca folgam juntos</label> · só 1 trabalha em: ${Object.keys(dl).map(k => `<label><input type="checkbox" data-pair="${i}" data-pd="${k}" ${(pr.umSo || {})[k] ? 'checked' : ''}> ${dl[k]}</label>`).join(' ')}</div>`).join('');
+  const pairs = R.pairs.map((pr, i) => `<div style="font-size:13px"><b>${esc(pr.a)} × ${esc(pr.b)}</b><br><label><input type="checkbox" data-pair="${i}" data-pnf="1" ${pr.nuncaFolga !== false ? 'checked' : ''}> nunca folgam juntos</label>, exceto em: ${Object.keys(dl).map(k => `<label><input type="checkbox" data-pair="${i}" data-pfo="${k}" ${(pr.folgaOk || {})[k] ? 'checked' : ''}> ${dl[k]}</label>`).join(' ')}<br>só 1 trabalha em: ${Object.keys(dl).map(k => `<label><input type="checkbox" data-pair="${i}" data-pd="${k}" ${(pr.umSo || {})[k] ? 'checked' : ''}> ${dl[k]}</label>`).join(' ')}</div>`).join('');
   const fixed = R.fixed.map((f, i) => `<div class="row" style="font-size:13px"><span>${esc(f.name)} ${f.status} em ${E.fmtW(f.date)}</span><button class="chip" type="button" data-fxdel="${i}">Remover</button></div>`).join('') || '<span class="muted" style="font-size:12.5px">Nenhuma</span>';
   $('#rulesForm').innerHTML = `
     <div class="rg"><b>Fadiga</b>${num('maxConsec', 'máximo de dias seguidos trabalhando (PL ou presente). Conta o fim do período anterior.')}</div>
@@ -1425,7 +1431,7 @@ $('#btnXlsx').onclick = () => exportXlsx().catch(e => toast('Não consegui gerar
 $('#rulesForm').addEventListener('change', e => {
   const t = e.target, R = state.rules;
   if (t.dataset.r) R[t.dataset.r] = Math.max(0, parseInt(t.value || '0', 10));
-  if (t.dataset.pair) { const pr = R.pairs[+t.dataset.pair]; if (t.dataset.pnf) pr.nuncaFolga = t.checked; else pr.umSo = Object.assign({}, pr.umSo, { [t.dataset.pd]: t.checked }); }
+  if (t.dataset.pair) { const pr = R.pairs[+t.dataset.pair]; if (t.dataset.pnf) pr.nuncaFolga = t.checked; else if (t.dataset.pfo) pr.folgaOk = Object.assign({}, pr.folgaOk, { [t.dataset.pfo]: t.checked }); else pr.umSo = Object.assign({}, pr.umSo, { [t.dataset.pd]: t.checked }); }
   if (t.id === 'r_fds') R.fdsUmAte20 = t.checked;
   if (t.id === 'r_sup') R.supCover = t.checked;
   if (t.id === 'r_jor') R.jornadaOn = t.checked;
@@ -1558,7 +1564,7 @@ REGRAS:
 1. Sábados: exatamente ${R.satQty} técnicos PRESENTE (supervisor não conta).
 2. Domingos: exatamente ${R.sunAtend + R.sunMonit} técnicos: ${R.sunAtend} do Atendimento e ${R.sunMonit} do Monitoramento. Planilhas e novato não entram; Gabriel cobre Planilhas.
 3. Feriados: exatamente ${R.holAtend} do Atendimento, ${R.holMonit} do Monitoramento e ${R.holPlan} de Planilhas (${R.holAtend + R.holMonit + R.holPlan} técnicos), intercalando Leandro e Paulo Enoque a cada feriado.
-4. Duplas: ${R.pairs.map(p => p.a + ' e ' + p.b + ' nunca folgam juntos (todo dia pelo menos 1 dos dois trabalha)' + (Object.keys(p.umSo || {}).some(k => p.umSo[k]) ? '; em ' + Object.keys(p.umSo).filter(k => p.umSo[k]).map(k => dl[k]).join('/') + ' trabalha exatamente 1 dos dois' : '')).join('; ')}. Aos sábados os dois podem trabalhar juntos. Glauco e Aureliano podem trabalhar juntos.
+4. Duplas: ${R.pairs.map(p => p.a + ' e ' + p.b + ' nunca folgam juntos (todo dia pelo menos 1 dos dois trabalha)' + (Object.keys(p.folgaOk || {}).some(k => p.folgaOk[k]) ? ', exceto em ' + Object.keys(p.folgaOk).filter(k => p.folgaOk[k]).map(k => dl[k]).join('/') + ' (podem folgar juntos; Gabriel cobre Planilhas)' : '') + (Object.keys(p.umSo || {}).some(k => p.umSo[k]) ? '; em ' + Object.keys(p.umSo).filter(k => p.umSo[k]).map(k => dl[k]).join('/') + ' trabalha exatamente 1 dos dois' : '')).join('; ')}. Aos sábados os dois podem trabalhar juntos. Glauco e Aureliano podem trabalhar juntos.
 5. Espelhamento: ${R.supCover ? 'sempre que Leandro e Paulo Enoque não estiverem atuando, Gabriel (supervisor) precisa estar trabalhando no lugar deles.' : 'desligado.'}
 6. Fadiga: máximo absoluto de ${R.maxConsec} dias seguidos trabalhando (conta a sequência que vem do período anterior). Ao bater o limite, folga obrigatória.
 7. Por fim de semana: exatamente ${R.folgaSabDom} folgas casadas 100% (técnico de FOLGA sábado e domingo) e exatamente ${R.folgaDomSeg} folga casada estendida (FOLGA domingo e segunda) — não mais, para não esvaziar a segunda.
@@ -1582,7 +1588,7 @@ CHECKLIST OBRIGATÓRIO (confira item por item antes de responder; não pule nenh
 2. Quantidade de presentes e composição (atendimento, monitoramento, planilhas) em cada sábado, domingo e feriado, exceto nos dias dos blocos de Natal e Ano Novo.
 3. Folgas casadas (Sáb+Dom e Dom+Seg) por fim de semana e por pessoa, e ninguém com folga em dia útil fora das exceções.
 4. Dias seguidos: limite de ${R.maxConsec}, contando o que cada um traz do período anterior.
-5. Duplas (Lenilton x Wellington, Leandro x Paulo): nunca de folga juntos; em domingo e feriado exatamente 1 de cada dupla trabalha.
+5. Duplas: Lenilton x Wellington nunca de folga juntos e, em domingo e feriado, exatamente 1 dos dois trabalha. Leandro x Paulo nunca de folga juntos, exceto no domingo (Planilhas não entra no domingo; Gabriel cobre), e no feriado exatamente 1 dos dois trabalha.
 6. Blocos fixos e regras pontuais: nunca mexa neles.
 7. Depois de montar a proposta, rode testar_trocas com o CONJUNTO FINAL inteiro e só apresente se não surgir nenhum erro novo. Se sobrar erro, diga qual, por que não dá para resolver e qual regra teria de ceder.
 Na resposta, mostre a tabela das trocas (colaborador, dia, de → para, jornada/cor) e o resultado da auditoria antes x depois.
