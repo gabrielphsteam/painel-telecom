@@ -101,6 +101,9 @@ table.g{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:100
 .cell.j-NOR{background:var(--j-pn);color:var(--j-pn-ink)}
 .cell.j-UND{background:var(--surface);color:var(--muted);outline:1.5px dashed var(--muted);outline-offset:-2px}
 .cell.j-SUP{background:var(--pl);color:var(--pl-ink)}
+.cell.FERIAS{background:#d9d2e9;color:#3f3151}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cell.FERIAS{background:#4b3f63;color:#e6def5}}
+:root[data-theme="dark"] .cell.FERIAS{background:#4b3f63;color:#e6def5}
 .jleg{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:6px 14px;font-size:12px;color:var(--muted);margin-bottom:10px}
 .jleg div{display:flex;gap:6px;align-items:center}
 .jleg .sw{width:26px;flex:none}
@@ -255,6 +258,7 @@ footer{color:var(--muted);font-size:12px;text-align:center}
         <div><span class="sw" style="background:var(--j-amarelo);color:var(--j-amarelo-ink)">PI</span>Plantão integral 08–20h · fim de semana/feriado</div>
         <div><span class="sw" style="background:var(--j-pn);color:var(--j-pn-ink)">PN</span>Plantão normal 08–18h · fim de semana/feriado</div>
         <div><span class="sw" style="background:var(--j-laranja);color:var(--j-laranja-ink)">F</span>Folga · qualquer dia</div>
+        <div><span class="sw cell FERIAS" style="display:inline-block">FE</span>Férias · cadastradas na aba Regras</div>
       </div></details>
       <div class="filters" role="group" aria-label="Mostrar colunas">
         <button class="chip" type="button" data-view="all" aria-pressed="true">Todos os dias</button>
@@ -393,9 +397,10 @@ footer{color:var(--muted);font-size:12px;text-align:center}
     // Leandro x Paulo podem folgar juntos no domingo: Planilhas não entra no domingo e Gabriel cobre
     pairs: [{ a: 'LENILTON', b: 'WELLINGTON', umSo: { dom: true, fer: true } }, { a: 'LEANDRO', b: 'PAULO ENOQUE', umSo: { fer: true }, folgaOk: { dom: true } }],
     supCover: false,
-    folgasMin: 4, folgasMax: 7, folgaUtilMax: 2,
-    estPorDia: 2, intMin: 1, fdsUmAte20: true, presSemCor: 'NOR', jornadaOn: true, folgaUtilRegra: true,
+    folgasMin: 4, folgasMax: 7, folgaUtilMax: 2, folgaUtilDia: 1, folgaDuplaSemana: 2,
+    estPorDia: 2, intMin: 1, fdsUmAte20: true, presSemCor: 'NOR', jornadaOn: true, folgaUtilRegra: false,
     fixed: [{ name: 'LEANDRO', date: '2026-11-14', status: 'PRESENTE' }],
+    ferias: [{ name: 'TAYNA', from: '2026-11-30', to: '2026-12-29' }],
     folgaLivre: ['12-24', '12-31'],
     blocos: [
       // 2026: inverte 2025 (Natal 2025: Glauco, Lenilton, Tayna, Fernando; Ano Novo 2025: Aureliano, Jorge, Wellington, Elias).
@@ -455,6 +460,19 @@ footer{color:var(--muted);font-size:12px;text-align:center}
         trabalha: (inv ? b.folga : b.trabalha) || [], folga: (inv ? b.trabalha : b.folga) || [] }));
     });
     return out;
+  }
+  // Férias: marca FERIAS nos dias de férias (vale mais que a planilha); em rascunho, FERIAS fora das férias volta ao padrão
+  function aplicarFerias(periods, rules) {
+    const fe = ((rules || {}).ferias || []).filter(f => f && f.name && f.from && f.to);
+    periods.forEach(per => per.people.forEach(p => {
+      p.jr = p.jr || p.st.map(() => null);
+      const mine = fe.filter(f => norm(p.name).includes(norm(f.name)));
+      per.days.forEach((d, di) => {
+        if (mine.some(f => d.date >= f.from && d.date <= f.to)) { p.st[di] = 'FERIAS'; p.jr[di] = null; }
+        else if (p.st[di] === 'FERIAS' && per.generated) { const fds = dow(d.date) % 6 === 0 || d.hol; p.st[di] = fds ? 'FOLGA' : 'PL'; p.jr[di] = fds ? null : 'PRES'; }
+      });
+    }));
+    return periods;
   }
   function expandFixed(rules) {
     const out = (rules.fixed || []).slice();
@@ -522,7 +540,7 @@ footer{color:var(--muted);font-size:12px;text-align:center}
 
     // contagens por dia (técnicos)
     const counts = days.map((d, di) => {
-      const c = { PRESENTE: 0, FOLGA: 0, PL: 0, sup: null };
+      const c = { PRESENTE: 0, FOLGA: 0, PL: 0, FERIAS: 0, sup: null };
       people.forEach((p, pi) => { const s = st(pi, di); if (isTech(p)) { if (s in c) c[s]++; } else c.sup = s; });
       return c;
     });
@@ -538,7 +556,7 @@ footer{color:var(--muted);font-size:12px;text-align:center}
       if (k === 'sab') {
         const n = pr.all.length, target = rules.satQty;
         if (n !== target)
-          add({ rule: 'sab', sev: 'erro', title: fmtW(d.date) + ': ' + n + ' presentes (meta ' + target + ')',
+          add({ rule: 'sab', sev: 'erro', over: Math.abs(n - target), title: fmtW(d.date) + ': ' + n + ' presentes (meta ' + target + ')',
             detail: 'Sábado ' + fmt(d.date) + ' tem ' + n + ' técnicos PRESENTE; a regra pede exatamente ' + target + '. ' + (n > target ? 'Sobram ' + (n - target) + '.' : 'Faltam ' + (target - n) + '.') + ' Presentes: ' + names(pr.all) + '.',
             people: pr.all, dates: [d.date] }, [], [di]);
       }
@@ -552,7 +570,7 @@ footer{color:var(--muted);font-size:12px;text-align:center}
           if (pr.atend.length !== rules.sunAtend) parts.push(pr.atend.length + ' do Atendimento (meta ' + rules.sunAtend + ')');
           if (pr.monit.length !== rules.sunMonit) parts.push(pr.monit.length + ' do Monitoramento (meta ' + rules.sunMonit + ')');
           if (extra.length) parts.push(names(extra) + ' fora da composição do domingo');
-          add({ rule: 'dom', sev: 'erro', title: fmtW(d.date) + ': ' + n + ' presentes · ' + pr.atend.length + ' Atend + ' + pr.monit.length + ' Monit' + (extra.length ? ' + ' + extra.length + ' outro(s)' : ''),
+          add({ rule: 'dom', sev: 'erro', over: Math.abs(pr.atend.length - rules.sunAtend) + Math.abs(pr.monit.length - rules.sunMonit) + extra.length, title: fmtW(d.date) + ': ' + n + ' presentes · ' + pr.atend.length + ' Atend + ' + pr.monit.length + ' Monit' + (extra.length ? ' + ' + extra.length + ' outro(s)' : ''),
             detail: 'Domingo ' + fmt(d.date) + ': ' + parts.join('; ') + '. A regra pede ' + rules.sunAtend + ' do Atendimento e ' + rules.sunMonit + ' do Monitoramento. Atendimento: ' + names(pr.atend) + '. Monitoramento: ' + names(pr.monit) + '.',
             people: pr.all, dates: [d.date] }, extra.map(pi => [pi, di]), [di]);
         }
@@ -561,7 +579,7 @@ footer{color:var(--muted);font-size:12px;text-align:center}
       if (k === 'fer') {
         const n = pr.all.length;
         if (n !== holMin || pr.atend.length !== rules.holAtend || pr.monit.length !== rules.holMonit || pr.plan.length !== rules.holPlan || pr.novato.length)
-          add({ rule: 'fer', sev: 'erro', title: fmtW(d.date) + ' (feriado): ' + n + ' presentes · ' + pr.atend.length + ' Atend + ' + pr.monit.length + ' Monit + ' + pr.plan.length + ' Plan (meta ' + rules.holAtend + '/' + rules.holMonit + '/' + rules.holPlan + ')',
+          add({ rule: 'fer', sev: 'erro', over: Math.abs(pr.atend.length - rules.holAtend) + Math.abs(pr.monit.length - rules.holMonit) + Math.abs(pr.plan.length - rules.holPlan) + pr.novato.length, title: fmtW(d.date) + ' (feriado): ' + n + ' presentes · ' + pr.atend.length + ' Atend + ' + pr.monit.length + ' Monit + ' + pr.plan.length + ' Plan (meta ' + rules.holAtend + '/' + rules.holMonit + '/' + rules.holPlan + ')',
             detail: 'No feriado ' + fmt(d.date) + ' a regra pede exatamente ' + rules.holAtend + ' do Atendimento, ' + rules.holMonit + ' do Monitoramento e ' + rules.holPlan + ' de Planilhas (' + holMin + ' técnicos). Estão PRESENTE ' + n + ': Atendimento ' + names(pr.atend) + '; Monitoramento ' + names(pr.monit) + '; Planilhas ' + names(pr.plan) + (pr.novato.length ? '; Novato ' + names(pr.novato) : '') + '.',
             people: pr.all, dates: [d.date] }, [], [di]);
       }
@@ -599,7 +617,7 @@ footer{color:var(--muted);font-size:12px;text-align:center}
       const w = { sat: d.date, sun, mon, di, si, mi, sd, dsg, monKnown: mi != null };
       weekends.push(w);
       if (!livre(d.date) && sd.length !== rules.folgaSabDom)
-        add({ rule: 'folgaSD', sev: 'erro', title: 'Fim de semana ' + fmt(d.date) + ': ' + sd.length + ' folga(s) Sáb/Dom (meta ' + rules.folgaSabDom + ')',
+        add({ rule: 'folgaSD', sev: 'erro', over: Math.abs(sd.length - rules.folgaSabDom), title: 'Fim de semana ' + fmt(d.date) + ': ' + sd.length + ' folga(s) Sáb/Dom (meta ' + rules.folgaSabDom + ')',
           detail: 'Técnicos com FOLGA no sábado ' + fmt(d.date) + ' e no domingo ' + fmt(sun) + ': ' + (sd.length ? sd.map(pi => short(people[pi].name)).join(', ') : 'nenhum') + '. A regra pede ' + rules.folgaSabDom + '.',
           people: sd, dates: [d.date, sun] }, sd.flatMap(pi => [[pi, di], [pi, si]]), [di, si]);
       if (mi == null)
@@ -607,7 +625,7 @@ footer{color:var(--muted);font-size:12px;text-align:center}
           detail: 'Não dá para conferir a folga Dom/Seg porque a segunda ' + fmt(mon) + ' está no próximo período. Garanta 1 técnico de FOLGA no domingo ' + fmt(sun) + ' e na segunda ' + fmt(mon) + '.',
           people: [], dates: [sun] }, [], [si]);
       else if (dsg.length !== rules.folgaDomSeg)
-        add({ rule: 'folgaDS', sev: 'erro', title: 'Fim de semana ' + fmt(d.date) + ': ' + dsg.length + ' folga(s) Dom/Seg (meta ' + rules.folgaDomSeg + ')',
+        add({ rule: 'folgaDS', sev: 'erro', over: Math.abs(dsg.length - rules.folgaDomSeg), title: 'Fim de semana ' + fmt(d.date) + ': ' + dsg.length + ' folga(s) Dom/Seg (meta ' + rules.folgaDomSeg + ')',
           detail: 'Técnicos com FOLGA no domingo ' + fmt(sun) + ' e na segunda ' + fmt(mon) + ': ' + (dsg.length ? dsg.map(pi => short(people[pi].name)).join(', ') : 'nenhum') + '. A regra pede ' + rules.folgaDomSeg + '.',
           people: dsg, dates: [sun, mon] }, dsg.flatMap(pi => [[pi, si], [pi, mi]]), [si, mi]);
     });
@@ -623,7 +641,7 @@ footer{color:var(--muted);font-size:12px;text-align:center}
     });
     people.forEach((p, pi) => {
       const c = casadas[pi];
-      if (c.total < rules.casadaMin)
+      if (c.total < rules.casadaMin && !p.st.includes('FERIAS'))
         add({ rule: 'casada', sev: 'erro', title: short(p.name) + ' sem folga casada no período',
           detail: p.name + ' não tem nenhuma folga casada (Sáb+Dom ou Dom+Seg) em ' + fmt(days[0].date) + '–' + fmt(days[days.length - 1].date) + '. Todos precisam de pelo menos ' + rules.casadaMin + '.',
           people: [pi], dates: [] }, []);
@@ -674,7 +692,7 @@ footer{color:var(--muted);font-size:12px;text-align:center}
       const pi = findIdx(people, f.name), di = dayIdx[f.date];
       if (pi < 0 || di == null) return;
       const want = f.status, have = st(pi, di);
-      const ok = want === 'TRABALHA' ? isWork(have) : have === want;
+      const ok = have === 'FERIAS' || (want === 'TRABALHA' ? isWork(have) : have === want);
       if (!ok)
         add({ rule: 'pontual', sev: 'erro', title: 'Regra pontual: ' + short(people[pi].name) + ' em ' + fmtW(f.date),
           detail: people[pi].name + ' precisa estar ' + want + ' em ' + fmtW(f.date) + ', mas está ' + (have || 'sem status') + '.',
@@ -725,19 +743,34 @@ footer{color:var(--muted);font-size:12px;text-align:center}
       });
     });
 
-    // Quantidade de folgas
-    days.forEach((d, di) => {
-      if (kind(d.date) !== 'util' || (rules.folgaLivre || []).includes(d.date.slice(5))) return;
-      const f = people.map((p, pi) => grp(p) !== 'sup' && st(pi, di) === 'FOLGA' ? pi : -1).filter(x => x >= 0);
-      if (f.length > rules.folgaUtilMax)
-        add({ rule: 'folgas', sev: 'alerta', title: fmtW(d.date) + ': ' + f.length + ' de folga em dia útil (máx. ' + rules.folgaUtilMax + ')',
-          detail: 'Em ' + fmtW(d.date) + ' estão de folga ' + names(f) + '. Dia útil com mais de ' + rules.folgaUtilMax + ' técnicos de folga esvazia a sala.',
-          people: f, dates: [d.date] }, f.map(pi => [pi, di]), [di]);
-    });
+    // Folgas em dia útil (seg a sex): no máximo folgaUtilDia por dia; em até folgaDuplaSemana dias da semana pode chegar a folgaUtilMax
+    (function () {
+      const semanas = {};
+      days.forEach((d, di) => {
+        if (kind(d.date) !== 'util' || livre(d.date) || (rules.folgaLivre || []).includes(d.date.slice(5))) return;
+        const seg = addDays(d.date, -((dow(d.date) + 6) % 7));
+        const f = people.map((p, pi) => grp(p) !== 'sup' && st(pi, di) === 'FOLGA' ? pi : -1).filter(x => x >= 0);
+        (semanas[seg] = semanas[seg] || []).push({ d, di, f });
+      });
+      Object.keys(semanas).forEach(seg => {
+        let duplas = 0;
+        semanas[seg].forEach(({ d, di, f }) => {
+          if (f.length <= rules.folgaUtilDia) return;
+          if (f.length > rules.folgaUtilMax)
+            add({ rule: 'folgaUtil', sev: 'erro', over: f.length - rules.folgaUtilMax, title: fmtW(d.date) + ': ' + f.length + ' de folga (máx. ' + rules.folgaUtilMax + ')',
+              detail: 'Em ' + fmtW(d.date) + ' estão de folga ' + names(f) + '. Em dia útil o limite é ' + rules.folgaUtilDia + ' folga por dia, e ' + rules.folgaUtilMax + ' em no máximo ' + rules.folgaDuplaSemana + ' dias da semana.',
+              people: f, dates: [d.date] }, f.map(pi => [pi, di]), [di]);
+          else if (++duplas > rules.folgaDuplaSemana)
+            add({ rule: 'folgaUtil', sev: 'erro', over: f.length - rules.folgaUtilDia, title: fmtW(d.date) + ': ' + duplas + 'º dia da semana com ' + f.length + ' de folga (máx. ' + rules.folgaDuplaSemana + ' por semana)',
+              detail: 'Na semana de ' + fmt(seg) + ' já há ' + rules.folgaDuplaSemana + ' dias úteis com ' + rules.folgaUtilMax + ' pessoas de folga. Em ' + fmtW(d.date) + ' estão de folga ' + names(f) + '; nos outros dias o limite é ' + rules.folgaUtilDia + '.',
+              people: f, dates: [d.date] }, f.map(pi => [pi, di]), [di]);
+        });
+      });
+    })();
     people.forEach((p, pi) => {
       const n = p.st.filter(x => x === 'FOLGA').length, scale = days.length / 31;
       const lo = Math.round(rules.folgasMin * scale), hi = Math.round(rules.folgasMax * scale);
-      if (n < lo || n > hi)
+      if ((n < lo || n > hi) && !p.st.includes('FERIAS'))
         add({ rule: 'folgas', sev: 'alerta', title: short(p.name) + ': ' + n + ' folgas no período (faixa ' + lo + ' a ' + hi + ')',
           detail: p.name + ' tem ' + n + ' folgas em ' + days.length + ' dias. O normal da equipe é de ' + lo + ' a ' + hi + '.',
           people: [pi], dates: [] }, []);
@@ -749,19 +782,19 @@ footer{color:var(--muted);font-size:12px;text-align:center}
       if (!s) add({ rule: 'codigo', sev: 'alerta', title: 'Célula vazia: ' + short(p.name) + ' em ' + fmtW(d.date), detail: 'Sem status para ' + p.name + ' em ' + fmtW(d.date) + '.', people: [pi], dates: [d.date] }, [[pi, di]]);
       else if (s === 'PL' && k !== 'util') add({ rule: 'codigo', sev: 'alerta', title: 'PL em ' + (k === 'fer' ? 'feriado' : 'fim de semana') + ': ' + short(p.name) + ' ' + fmt(d.date), detail: 'Em sábado, domingo e feriado o código esperado é PRESENTE ou FOLGA.', people: [pi], dates: [d.date] }, [[pi, di]]);
       else if (s === 'PRESENTE' && k === 'util') add({ rule: 'codigo', sev: 'alerta', title: 'PRESENTE em dia útil: ' + short(p.name) + ' ' + fmt(d.date), detail: 'Em dia útil o código esperado é PL ou FOLGA.', people: [pi], dates: [d.date] }, [[pi, di]]);
-      else if (!['PL', 'PRESENTE', 'FOLGA'].includes(s)) add({ rule: 'codigo', sev: 'alerta', title: 'Código desconhecido "' + s + '": ' + short(p.name), detail: 'Use PL, PRESENTE ou FOLGA.', people: [pi], dates: [d.date] }, [[pi, di]]);
+      else if (!['PL', 'PRESENTE', 'FOLGA', 'FERIAS'].includes(s)) add({ rule: 'codigo', sev: 'alerta', title: 'Código desconhecido "' + s + '": ' + short(p.name), detail: 'Use PL, PRESENTE ou FOLGA.', people: [pi], dates: [d.date] }, [[pi, di]]);
     }));
 
     // Equilíbrio (sáb/dom/feriado trabalhados)
     const load = people.map((p, pi) => {
-      const o = { sab: 0, dom: 0, fer: 0, folgas: 0, pl: 0, PRES: 0, HO: 0, EST: 0, INT: 0, NOR: 0, RED: 0 };
-      days.forEach((d, di) => { const jj = jor[pi][di]; if (jj) o[jj]++; const s = st(pi, di), k = kind(d.date); if (s === 'PRESENTE' && k !== 'util') o[k]++; if (s === 'FOLGA') o.folgas++; if (s === 'PL') o.pl++; });
+      const o = { sab: 0, dom: 0, fer: 0, folgas: 0, ferias: 0, pl: 0, PRES: 0, HO: 0, EST: 0, INT: 0, NOR: 0, RED: 0 };
+      days.forEach((d, di) => { const jj = jor[pi][di]; if (jj) o[jj]++; const s = st(pi, di), k = kind(d.date); if (s === 'PRESENTE' && k !== 'util') o[k]++; if (s === 'FOLGA') o.folgas++; if (s === 'FERIAS') o.ferias++; if (s === 'PL') o.pl++; });
       o.total = o.sab + o.dom + o.fer; return o;
     });
-    const techLoads = people.map((p, pi) => isTech(p) ? load[pi].total : null).filter(x => x != null);
+    const techLoads = people.map((p, pi) => isTech(p) && !load[pi].ferias ? load[pi].total : null).filter(x => x != null);
     const avg = techLoads.reduce((a, b) => a + b, 0) / (techLoads.length || 1);
     people.forEach((p, pi) => {
-      if (!isTech(p)) return;
+      if (!isTech(p) || load[pi].ferias) return;
       const diff = load[pi].total - avg;
       if (Math.abs(diff) >= 2)
         add({ rule: 'equil', sev: 'alerta', title: short(p.name) + ': ' + load[pi].total + ' plantões de fim de semana/feriado (média ' + avg.toFixed(1) + ')',
@@ -781,7 +814,7 @@ footer{color:var(--muted);font-size:12px;text-align:center}
     return { issues, cellFlags, colFlags, counts, weekends, load, avg, streakInfo, kind, rules, conf, checks, casadas, coverage, groupsOf, presBy, holMin, holMax, jor: jorM, jcount };
   }
 
-  root.Escala = { expandFixed, blocosPara, audit, DEFAULT_RULES, GROUPS, JOR, groupOf, norm, dow, fmt, fmtW, addDays, short, isTech, WD };
+  root.Escala = { expandFixed, blocosPara, aplicarFerias, audit, DEFAULT_RULES, GROUPS, JOR, groupOf, norm, dow, fmt, fmtW, addDays, short, isTech, WD };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -805,13 +838,13 @@ footer{color:var(--muted);font-size:12px;text-align:center}
   }
   // pontuação: erros pesam muito, alertas médio, equilíbrio leve
   function score(res) {
-    let s = 0; res.issues.forEach(i => { s += i.sev === 'erro' ? 100 + 12 * (i.over || 0) : i.sev === 'alerta' ? (i.rule === 'equil' ? 4 : 12) : 0; });
+    let s = 0; res.issues.forEach(i => { s += i.sev === 'erro' ? 100 + 40 * (i.over || 0) : i.sev === 'alerta' ? (i.rule === 'equil' ? 4 : 12) : 0; });
     const techs = res.load.filter((l, i) => res.groupsOf[i] !== 'sup');
     const sp = k => { const v = techs.map(l => l[k]); return Math.max(...v) - Math.min(...v); };
     s += 2 * sp('EST') + 2 * sp('HO') + 3 * sp('total') + 2 * sp('INT');
     const R = res.rules, n = res.load.length ? res.load[0].folgas + res.load[0].pl + res.load[0].sab + res.load[0].dom + res.load[0].fer : 31, scale = (res.counts.length || 31) / 31;
     const lo = Math.round(R.folgasMin * scale), hi = Math.round(R.folgasMax * scale);
-    res.load.forEach((l, i) => { if (l.folgas > hi) s += 15 * (l.folgas - hi); if (l.folgas < lo) s += 15 * (lo - l.folgas); });
+    res.load.forEach((l, i) => { if (l.ferias) return; if (l.folgas > hi) s += 15 * (l.folgas - hi); if (l.folgas < lo) s += 15 * (lo - l.folgas); });
     return s;
   }
   // busca local; chama onStep(progresso) e devolve {periods, res, score}
@@ -822,9 +855,10 @@ footer{color:var(--muted);font-size:12px;text-align:center}
     const kind = di => { const d = P.days[di]; return d.hol ? 'fer' : E.dow(d.date) === 6 ? 'sab' : E.dow(d.date) === 0 ? 'dom' : 'util'; };
     const isSup = pi => E.groupOf(P.people[pi], rules) === 'sup';
     const fx = E.expandFixed(rules);
-    fx.forEach(f => { const pi = P.people.findIndex(p => E.norm(p.name).includes(E.norm(f.name))), di = P.days.findIndex(d => d.date === f.date); if (pi < 0 || di < 0 || !P.generated) return; const q = P.people[pi];
+    fx.forEach(f => { const pi = P.people.findIndex(p => E.norm(p.name).includes(E.norm(f.name))), di = P.days.findIndex(d => d.date === f.date); if (pi < 0 || di < 0 || !P.generated || P.people[pi].st[di] === 'FERIAS') return; const q = P.people[pi];
       if (f.status === 'FOLGA') { q.st[di] = 'FOLGA'; q.jr[di] = null; } else if (f.status === 'TRABALHA') { if (kind(di) === 'util') { q.st[di] = 'PL'; q.jr[di] = 'PRES'; } else { q.st[di] = 'PRESENTE'; q.jr[di] = 'NOR'; } } });
     const fixed = new Set(fx.filter(f => f.status !== 'TRABALHA').map(f => { const pi = P.people.findIndex(p => E.norm(p.name).includes(E.norm(f.name))), di = P.days.findIndex(d => d.date === f.date); return pi + ':' + di; }));
+    P.people.forEach((q, pi) => q.st.forEach((s, di) => { if (s === 'FERIAS') fixed.add(pi + ':' + di); }));
     const opts1 = (pi, di) => { const k = kind(di); if (isSup(pi)) return k === 'util' ? [['PL', null], ['FOLGA', null]] : [['PRESENTE', null], ['FOLGA', null]];
       if (k === 'util') return [['PL', 'PRES'], ['PL', 'HO'], ['PL', 'EST']].concat(!rules.folgaUtilRegra || E.dow(P.days[di].date) === 1 ? [['FOLGA', null]] : []);
       return [['PRESENTE', 'NOR'], ['PRESENTE', 'INT'], ['FOLGA', null]]; };
@@ -932,6 +966,11 @@ if (!store.get('mig7', 0)) {
   if (store.get('rules2', null)) store.set('rules2', state.rules); store.set('mig7', 1);
 }
 // 29/11: Natal/Ano Novo 2026 invertendo 2025; Rhonis livre; Gabriel trabalha Natal e folga Ano Novo
+// 29/11: folga em dia útil liberada em qualquer dia (1 por dia; 2 em até 2 dias da semana)
+if (!store.get('mig9', 0)) {
+  Object.assign(state.rules, { folgaUtilRegra: false, folgaUtilDia: 1, folgaDuplaSemana: 2, folgaUtilMax: 2 });
+  if (store.get('rules2', null)) store.set('rules2', state.rules); store.set('mig9', 1);
+}
 if (!store.get('mig8', 0)) {
   state.rules.blocos = JSON.parse(JSON.stringify(E.DEFAULT_RULES.blocos));
   if (store.get('rules2', null)) store.set('rules2', state.rules); store.set('mig8', 1);
@@ -969,6 +1008,7 @@ function applyEdits() {
     const k = pi + '|' + (p.id || p.name) + '|' + d.date;
     if (state.edits[k]) { const [st, jr] = state.edits[k].split(':'); p.st[di] = st; p.jr = p.jr || p.st.map(() => null); p.jr[di] = jr || null; }
   })));
+  E.aplicarFerias(state.periods, state.rules);
 }
 const editKey = (pi, p, d) => pi + '|' + (p.id || p.name) + '|' + d.date;
 const nEdits = () => Object.keys(state.edits).length;
@@ -977,16 +1017,17 @@ const JAB = { PRES: 'PL', HO: 'HO', EST: 'PE', INT: 'PI', NOR: 'PN', RED: 'PR' }
 function cellInfo(pi, di) {
   const P = per(), r = state.res, s = P.people[pi].st[di], j = r.jor[pi][di], sup = r.groupsOf[pi] === 'sup';
   if (s === 'FOLGA') return { cls: 'FOLGA', lab: 'F', name: 'Folga' };
+  if (s === 'FERIAS') return { cls: 'FERIAS', lab: 'FE', name: 'Férias' };
   if (!s) return { cls: 'x', lab: '–', name: 'vazio' };
   if (sup && !(P.people[pi].jr || [])[di]) return { cls: 'j-SUP', lab: s === 'PRESENTE' ? 'P' : 'PL', name: s === 'PRESENTE' ? 'Presente' : 'Plantão' };
   if (j) return { cls: 'j-' + j, lab: JAB[j], name: E.JOR[j] };
   if (s === 'PRESENTE') return { cls: 'j-UND', lab: 'P?', name: 'Presente, sem cor de jornada' };
   return { cls: s, lab: abbr(s), name: s };
 }
-const XCOL = { PRES: '4472C4', HO: '92D050', EST: 'FFD966', INT: 'FFD966', NOR: 'F4B183', RED: '92D050', FOLGA: 'F4B183', UND: 'FFFFFF', SUP: 'D9D9D9' };
-const XINK = { PRES: 'FFFFFF', HO: '1D3A06', EST: '4D3A00', INT: '4D3A00', NOR: '6B2F07', RED: '1D3A06', FOLGA: '6B2F07', UND: '7F7F7F', SUP: '3D4B57' };
-function xKey(pi, di) { const s = per().people[pi].st[di], j = state.res.jor[pi][di]; if (s === 'FOLGA') return 'FOLGA'; if (!s) return null; if (state.res.groupsOf[pi] === 'sup' && !(per().people[pi].jr || [])[di]) return 'SUP'; return j || (s === 'PRESENTE' ? 'UND' : 'PRES'); }
-const cellCode = (pi, di) => { const s = per().people[pi].st[di], j = state.res.jor[pi][di]; return s === 'FOLGA' ? 'F' : !s ? '' : j ? JAB[j] : s === 'PRESENTE' ? 'P?' : 'PL'; };
+const XCOL = { PRES: '4472C4', HO: '92D050', EST: 'FFD966', INT: 'FFD966', NOR: 'F4B183', RED: '92D050', FOLGA: 'F4B183', FERIAS: 'D9D2E9', UND: 'FFFFFF', SUP: 'D9D9D9' };
+const XINK = { PRES: 'FFFFFF', HO: '1D3A06', EST: '4D3A00', INT: '4D3A00', NOR: '6B2F07', RED: '1D3A06', FOLGA: '6B2F07', FERIAS: '3F3151', UND: '7F7F7F', SUP: '3D4B57' };
+function xKey(pi, di) { const s = per().people[pi].st[di], j = state.res.jor[pi][di]; if (s === 'FOLGA') return 'FOLGA'; if (s === 'FERIAS') return 'FERIAS'; if (!s) return null; if (state.res.groupsOf[pi] === 'sup' && !(per().people[pi].jr || [])[di]) return 'SUP'; return j || (s === 'PRESENTE' ? 'UND' : 'PRES'); }
+const cellCode = (pi, di) => { const s = per().people[pi].st[di], j = state.res.jor[pi][di]; return s === 'FOLGA' ? 'F' : s === 'FERIAS' ? 'FE' : !s ? '' : j ? JAB[j] : s === 'PRESENTE' ? 'P?' : 'PL'; };
 const per = () => state.periods[state.p];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', 2600); }
@@ -1030,7 +1071,7 @@ function renderKpis() {
   const errs = r.issues.filter(i => i.sev === 'erro'), al = r.issues.filter(i => i.sev === 'alerta');
   const sats = P.days.map((d, di) => [d, di]).filter(([d]) => r.kind(d.date) === 'sab'), suns = P.days.map((d, di) => [d, di]).filter(([d]) => r.kind(d.date) === 'dom');
   const satOk = sats.filter(([, di]) => r.counts[di].PRESENTE === r.rules.satQty).length, sunOk = suns.filter(([d]) => !r.issues.some(i => i.rule === 'dom' && i.sev === 'erro' && i.dates.includes(d.date))).length;
-  const semCasada = r.casadas.filter(c => c.total < r.rules.casadaMin).length;
+  const semCasada = r.casadas.filter((c, i) => c.total < r.rules.casadaMin && !r.load[i].ferias).length;
   let best = -1, bp = 0; Object.entries(r.streakInfo).forEach(([pi, s]) => { if (s.max > best) { best = s.max; bp = +pi; } });
   const consecBad = new Set(r.issues.filter(i => i.rule === 'consec').flatMap(i => i.people)).size;
   const k = [
@@ -1150,7 +1191,7 @@ function renderCasadas() {
   const r = state.res, P = per();
   let h = '<thead><tr><th>Colaborador</th><th>Sáb+Dom</th><th>Dom+Seg</th><th>Quando</th></tr></thead><tbody>';
   P.people.map((p, pi) => [p, pi]).sort((a, b) => r.casadas[a[1]].total - r.casadas[b[1]].total).forEach(([p, pi]) => {
-    const c = r.casadas[pi], bad = c.total < r.rules.casadaMin, warn = c.c100 > r.rules.casada100Max;
+    const c = r.casadas[pi], bad = c.total < r.rules.casadaMin && !r.load[pi].ferias, warn = c.c100 > r.rules.casada100Max;
     h += `<tr class="clk" data-person="${pi}"><td><span class="pill ${bad ? 'erro' : warn ? 'alerta' : 'ok'}">${bad ? 'Sem' : warn ? 'Excesso' : 'Ok'}</span>${esc(E.short(p.name))} <span class="muted" style="font-size:11.5px">${E.GROUPS[r.groupsOf[pi]]}</span></td><td class="num">${c.c100}</td><td class="num">${c.ext}</td><td class="muted" style="font-size:12px">${esc(c.list.join(', ') || '—')}</td></tr>`;
   });
   $('#casTable').innerHTML = h + '</tbody>';
@@ -1179,13 +1220,18 @@ function renderRules() {
   const removidos = team.removed.length ? `<div class="muted" style="font-size:12px">Fora dos rascunhos: ${team.removed.map((n, i) => `${esc(n)} <button class="chip" type="button" data-tmback="${i}">Voltar</button>`).join(' ')}</div>` : '';
   const dl = { sab: 'Sáb', dom: 'Dom', fer: 'Fer', util: 'Útil' };
   const pairs = R.pairs.map((pr, i) => `<div style="font-size:13px"><b>${esc(pr.a)} × ${esc(pr.b)}</b><br><label><input type="checkbox" data-pair="${i}" data-pnf="1" ${pr.nuncaFolga !== false ? 'checked' : ''}> nunca folgam juntos</label>, exceto em: ${Object.keys(dl).map(k => `<label><input type="checkbox" data-pair="${i}" data-pfo="${k}" ${(pr.folgaOk || {})[k] ? 'checked' : ''}> ${dl[k]}</label>`).join(' ')}<br>só 1 trabalha em: ${Object.keys(dl).map(k => `<label><input type="checkbox" data-pair="${i}" data-pd="${k}" ${(pr.umSo || {})[k] ? 'checked' : ''}> ${dl[k]}</label>`).join(' ')}</div>`).join('');
+  const dBR = iso => iso ? iso.slice(8) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : '';
+  const ferias = (R.ferias || []).map((f, i) => `<div class="row" style="font-size:13px;justify-content:space-between"><span><b>${esc(f.name)}</b> de ${dBR(f.from)} a ${dBR(f.to)}</span><button class="chip" type="button" data-fedel="${i}">Remover</button></div>`).join('') || '<span class="muted" style="font-size:12.5px">Ninguém de férias cadastrado</span>';
   const fixed = R.fixed.map((f, i) => `<div class="row" style="font-size:13px"><span>${esc(f.name)} ${f.status} em ${E.fmtW(f.date)}</span><button class="chip" type="button" data-fxdel="${i}">Remover</button></div>`).join('') || '<span class="muted" style="font-size:12.5px">Nenhuma</span>';
   $('#rulesForm').innerHTML = `
     <div class="rg"><b>Fadiga</b>${num('maxConsec', 'máximo de dias seguidos trabalhando (PL ou presente). Conta o fim do período anterior.')}</div>
     <div class="rg"><b>Sábados e domingos</b>${num('satQty', 'técnicos operando todo sábado')}${num('sunAtend', 'do Atendimento todo domingo')}${num('sunMonit', 'do Monitoramento todo domingo')}<span class="muted" style="font-size:12px">Planilhas e novato ficam fora do domingo; Gabriel cobre Planilhas.</span></div>
     <div class="rg"><b>Feriados</b>${num('holAtend', 'do Atendimento (exatamente)')}${num('holMonit', 'do Monitoramento (exatamente)')}${num('holPlan', 'de Planilhas, intercalando Leandro e Paulo')}</div>
-    <div class="rg"><b>Quantidade de folgas</b>${num('folgasMin', 'folgas no mínimo por pessoa (período de 31 dias)')}${num('folgasMax', 'folgas no máximo por pessoa')}${num('folgaUtilMax', 'técnicos de folga no máximo por dia útil')}<label><input type="checkbox" id="r_fu" ${R.folgaUtilRegra ? 'checked' : ''}> Folga em dia útil só na segunda-feira da folga casada Dom+Seg</label></div>
+    <div class="rg"><b>Quantidade de folgas</b>${num('folgasMin', 'folgas no mínimo por pessoa (período de 31 dias)')}${num('folgasMax', 'folgas no máximo por pessoa')}${num('folgaUtilDia', 'técnico(s) de folga por dia útil (seg a sex)')}${num('folgaUtilMax', 'de folga, no máximo, nos dias de folga dupla')}${num('folgaDuplaSemana', 'dias por semana que podem ter folga dupla')}<label><input type="checkbox" id="r_fu" ${R.folgaUtilRegra ? 'checked' : ''}> Só permitir folga em dia útil na segunda-feira da folga casada Dom+Seg</label></div>
     <div class="rg"><b>Folgas casadas</b>${num('folgaSabDom', 'Sáb+Dom (100%) por fim de semana')}${num('folgaDomSeg', 'Dom+Seg (estendida) por fim de semana')}${num('casadaMin', 'mínimo por colaborador no período')}${num('casada100Max', 'máximo de Sáb+Dom por colaborador')}</div>
+    <div class="rg"><b>Férias</b>${ferias}
+      <div class="row"><select id="feName" aria-label="Colaborador de férias">${P.people.map(p => `<option>${esc(p.name.split(' ')[0].toUpperCase())}</option>`).join('')}</select><label class="row" style="gap:4px">de <input type="date" id="feFrom" style="padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--surface)" aria-label="Início das férias"></label><label class="row" style="gap:4px">até <input type="date" id="feTo" style="padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--surface)" aria-label="Fim das férias"></label><button class="chip" type="button" id="feAdd">Adicionar</button></div>
+      <span class="muted" style="font-size:12px">Nos dias de férias a célula vira FE (lilás) em todos os períodos, inclusive os da planilha. A pessoa não conta como presente nem como folga, e fica fora das regras de folga casada, quantidade de folgas, equilíbrio e blocos de Natal.</span></div>
     <div class="rg"><b>Duplas</b>${pairs}<span class="muted" style="font-size:12px">Sábado os dois podem trabalhar juntos. Glauco e Aureliano: liberados.</span></div>
     <div class="rg"><b>Espelhamento e regras pontuais</b><label><input type="checkbox" id="r_sup" ${R.supCover ? 'checked' : ''}> Gabriel entra quando Leandro e Paulo não estão atuando</label>${fixed}
       <div class="row"><select id="fxName" aria-label="Colaborador">${P.people.map(p => `<option>${esc(p.name.split(' ')[0].toUpperCase())}</option>`).join('')}</select><input type="text" id="fxDate" placeholder="dd/mm" style="width:64px;padding:5px;border:1px solid var(--line);border-radius:6px;background:var(--surface)" aria-label="Dia"><select id="fxSt" aria-label="Status"><option>PRESENTE</option><option>FOLGA</option><option value="TRABALHA">TRABALHA (PL ou P)</option></select><button class="chip" type="button" id="fxAdd">Adicionar</button></div></div>
@@ -1209,7 +1255,7 @@ function personModal(pi) {
       <div class="kpi"><div class="l">Sábados</div><div class="v">${L.sab}</div></div>
       <div class="kpi"><div class="l">Domingos</div><div class="v">${L.dom}</div></div>
       <div class="kpi"><div class="l">Feriados</div><div class="v">${L.fer}</div></div>
-      <div class="kpi"><div class="l">Folgas</div><div class="v">${L.folgas}</div></div>
+      <div class="kpi"><div class="l">Folgas</div><div class="v">${L.folgas}</div></div>${L.ferias ? `<div class="kpi"><div class="l">Férias</div><div class="v">${L.ferias}</div><div class="s">dias neste período</div></div>` : ''}
       <div class="kpi"><div class="l">Plantão estendido</div><div class="v">${L.EST}</div><div class="s">PL amarelo · 08–20h</div></div>
       <div class="kpi"><div class="l">Home office</div><div class="v">${L.HO}</div></div>
       <div class="kpi"><div class="l">Integral / normal</div><div class="v">${L.INT} / ${L.NOR}</div><div class="s">fim de semana e feriado</div></div>
@@ -1231,6 +1277,7 @@ function dayModal(di) {
       const rows = k === 'util' ? [['j-PRES', 'PL', 'Presencial', c.PRES], ['j-HO', 'HO', 'Home office', c.HO], ['j-EST', 'PE', 'Plantão estendido 08–20h', c.EST]] : [['j-INT', 'PI', 'Integral 08–20h', c.INT], ['j-NOR', 'PN', 'Normal 08–18h', c.NOR]].concat(c.RED.length ? [['j-RED', 'PR', 'Reduzido 08–13h (não é mais usado)', c.RED]] : [],c.und.length ? [['j-UND', 'P?', 'Sem cor de jornada', c.und]] : []);
       return rows.map(([cl, lb, t, l]) => `<tr><td><span class="cell ${cl}" style="display:inline-grid;width:26px;height:20px;margin-right:6px">${lb}</span>${t} (${l.length})</td><td>${nm(l)}</td></tr>`).join(''); })()}
     <tr><td><span class="sw" style="background:var(--j-laranja)"></span>Folga</td><td>${by('FOLGA')}</td></tr>
+    ${P.people.some(p => p.st[di] === 'FERIAS') ? `<tr><td><span class="sw cell FERIAS" style="display:inline-block"></span>Férias</td><td>${by('FERIAS')}</td></tr>` : ''}
     ${k !== 'util' ? (() => { const ps = r.presBy(di); return `<tr><td>Composição</td><td>Atendimento ${ps.atend.length} · Monitoramento ${ps.monit.length} · Planilhas ${ps.plan.length} · Novato ${ps.novato.length} · Planilhas ${r.coverage[di] ? 'coberta' : '<b style="color:var(--err)">descoberta</b>'}</td></tr>`; })() : `<tr><td>Planilhas</td><td>${r.coverage[di] ? 'coberta' : '<b style="color:var(--err)">descoberta</b>'}</td></tr>`}</table>
     <div>${uniq.length ? uniq.map(i => `<p style="margin:4px 0"><span class="pill ${i.sev}">${i.sev}</span>${esc(i.detail)}</p>`).join('') : '<span class="pill ok">Sem problemas neste dia</span>'}</div>`);
 }
@@ -1243,6 +1290,7 @@ document.addEventListener('click', e => {
   if (cell) {
     const pi = +cell.dataset.p, di = +cell.dataset.d;
     if (!state.editing) { personModal(pi); return; }
+    if (per().people[pi].st[di] === 'FERIAS') { toast('De férias neste dia. Para mudar, edite as férias na aba Regras.'); return; }
     const P = per(), p = P.people[pi], d = P.days[di], k = state.res.kind(d.date);
     const cycle = k === 'util' ? ['PL:PRES', 'PL:HO', 'PL:EST', 'FOLGA'] : ['PRESENTE:NOR', 'PRESENTE:INT', 'FOLGA'];
     const curJ = state.res.jor[pi][di], cur = p.st[di] === 'FOLGA' ? 'FOLGA' : p.st[di] + ':' + (curJ || '');
@@ -1351,7 +1399,7 @@ async function exportXlsx() {
   ws.getRow(3).height = 26;
   const order = { atend: 0, monit: 1, plan: 2, novato: 3, sup: 4 };
   P.people.map((p, pi) => pi).sort((a, b) => order[r.groupsOf[a]] - order[r.groupsOf[b]] || a - b).forEach(pi => {
-    const p = P.people[pi], row = ws.addRow([p.name.replace(/^Sup\s+/i, '').trim().toUpperCase(), E.GROUPS[r.groupsOf[pi]].toUpperCase()].concat(p.st.map(s => s || '')));
+    const p = P.people[pi], row = ws.addRow([p.name.replace(/^Sup\s+/i, '').trim().toUpperCase(), E.GROUPS[r.groupsOf[pi]].toUpperCase()].concat(p.st.map(s => s === 'FERIAS' ? 'FÉRIAS' : s || '')));
     const JNOTE = { PRES: 'Presencial · horário normal', HO: 'Home office · horário normal', EST: 'Plantão estendido · 08h às 20h', INT: 'Plantão integral · 08h às 20h', NOR: 'Plantão normal · 08h às 18h', RED: 'Plantão reduzido · 08h às 13h', UND: 'Presente · jornada a definir (cor fora da legenda)' };
     row.height = 20;
     row.eachCell({ includeEmpty: true }, (c, col) => {
@@ -1372,9 +1420,9 @@ async function exportXlsx() {
   ws.mergeCells(lh.number, 3, lh.number, 6); ws.mergeCells(lh.number, 7, lh.number, 14);
   lh.eachCell(c => { c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = fill(C.ink); c.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 }; });
   [['PL', 'PRES', 'Segunda a sexta', 'Horário normal (presencial)'], ['PL', 'HO', 'Segunda a sexta', 'Horário normal (home office)'], ['PL', 'EST', 'Segunda a sexta', 'Plantão estendido (08h às 20h)'],
-   ['PRESENTE', 'INT', 'Fim de semana / feriado', 'Plantão integral (08h às 20h)'], ['PRESENTE', 'NOR', 'Fim de semana / feriado', 'Plantão normal (08h às 18h)'], ['FOLGA', 'FOLGA', 'Qualquer dia', 'Folga / descanso']].forEach(([sg, k, ap, hz]) => {
+   ['PRESENTE', 'INT', 'Fim de semana / feriado', 'Plantão integral (08h às 20h)'], ['PRESENTE', 'NOR', 'Fim de semana / feriado', 'Plantão normal (08h às 18h)'], ['FOLGA', 'FOLGA', 'Qualquer dia', 'Folga / descanso'], ['FÉRIAS', 'FERIAS', 'Qualquer dia', 'Férias']].forEach(([sg, k, ap, hz]) => {
     const lr = ws.addRow([sg, '', ap, '', '', '', hz]); ws.mergeCells(lr.number, 3, lr.number, 6); ws.mergeCells(lr.number, 7, lr.number, 14);
-    lr.getCell(1).font = { bold: true }; lr.getCell(2).fill = fill('FF' + XCOL[k]); lr.getCell(2).value = { PRES: 'Azul', HO: 'Verde', EST: 'Amarelo', INT: 'Amarelo', NOR: 'Laranja', FOLGA: 'Laranja' }[k];
+    lr.getCell(1).font = { bold: true }; lr.getCell(2).fill = fill('FF' + XCOL[k]); lr.getCell(2).value = { PRES: 'Azul', HO: 'Verde', EST: 'Amarelo', INT: 'Amarelo', NOR: 'Laranja', FOLGA: 'Laranja', FERIAS: 'Lilás' }[k];
     lr.getCell(2).font = { bold: true, color: { argb: 'FF' + XINK[k] } }; lr.getCell(2).alignment = mid;
     [1, 2, 3, 7].forEach(ci => { lr.getCell(ci).border = bd; if (ci !== 2) lr.getCell(ci).alignment = { vertical: 'middle', horizontal: 'left', indent: 1 }; });
   });
@@ -1450,6 +1498,13 @@ $('#rulesForm').addEventListener('change', e => {
 $('#rulesForm').addEventListener('click', e => {
   const t = e.target;
   if (t.dataset.fxdel) { state.rules.fixed.splice(+t.dataset.fxdel, 1); saveRules(); }
+  if (t.dataset.fedel) { const f = state.rules.ferias.splice(+t.dataset.fedel, 1)[0]; saveRules(); toast('Férias de ' + f.name + ' removidas.'); }
+  if (t.id === 'feAdd') {
+    const a = $('#feFrom').value, b = $('#feTo').value, nm = $('#feName').value;
+    if (!a || !b) { toast('Informe o início e o fim das férias.'); return; }
+    if (b < a) { toast('O fim das férias é antes do início.'); return; }
+    state.rules.ferias = (state.rules.ferias || []).concat([{ name: nm, from: a, to: b }]); saveRules(); toast('Férias de ' + nm + ' cadastradas.');
+  }
   const team = store.get('team', { added: [], removed: [] });
   if (t.dataset.tmdel) { const p = per().people[+t.dataset.tmdel]; team.removed = team.removed.filter(n => n !== p.name).concat([p.name]); team.added = team.added.filter(a => a.name !== p.name); store.set('team', team); teamToDrafts(); render(); toast(E.short(p.name) + ' saiu dos rascunhos e dos próximos períodos.'); }
   if (t.dataset.tmback) { const n = team.removed.splice(+t.dataset.tmback, 1)[0]; store.set('team', team); teamToDrafts(n); render(); toast(n + ' voltou para os rascunhos.'); }
@@ -1576,9 +1631,10 @@ REGRAS:
 6. Fadiga: máximo absoluto de ${R.maxConsec} dias seguidos trabalhando (conta a sequência que vem do período anterior). Ao bater o limite, folga obrigatória.
 7. Por fim de semana: exatamente ${R.folgaSabDom} folgas casadas 100% (técnico de FOLGA sábado e domingo) e exatamente ${R.folgaDomSeg} folga casada estendida (FOLGA domingo e segunda) — não mais, para não esvaziar a segunda.
 8a. Natal e Ano Novo, em blocos fixos de 2 dias (24-25, 26-27, 31-01, 02-03): ${(R.blocos || []).map(b => b.nome + ' (' + b.dates.map(E.fmt).join(' e ') + '): trabalham ' + b.trabalha.join(', ') + '; folgam ' + b.folga.join(', ')).join(' | ')}. Nesses 8 dias NÃO valem as regras de quantidade de presentes, composição, folgas Sáb+Dom, plantão estendido nem folga em dia útil. Lenilton e Wellington ficam sempre em blocos opostos (separados por folgas casadas), e Leandro e Paulo também. Não mude esses blocos.
-8b. Cada pessoa tem de ${R.folgasMin} a ${R.folgasMax} folgas no período (31 dias), e no máximo ${R.folgaUtilMax} técnicos de folga no mesmo dia útil.${R.folgaUtilRegra ? ' Folga em dia útil só é permitida na segunda-feira de uma folga casada Domingo+Segunda; nos outros dias úteis ninguém folga.' : ''}
+8b. Cada pessoa tem de ${R.folgasMin} a ${R.folgasMax} folgas no período (31 dias). Folga em dia útil (seg a sex): no máximo ${R.folgaUtilDia} técnico de folga por dia; em até ${R.folgaDuplaSemana} dias de cada semana pode haver ${R.folgaUtilMax}.${R.folgaUtilRegra ? ' Além disso, folga em dia útil só é permitida na segunda-feira de uma folga casada Domingo+Segunda.' : ''}
 8. Cada colaborador precisa de pelo menos ${R.casadaMin} folga casada no período e no máximo ${R.casada100Max} folgas Sáb+Dom.
 9. Regras pontuais: ${R.fixed.map(f => f.name + ' ' + f.status + ' em ' + E.fmt(f.date)).join('; ') || 'nenhuma'}.
+9b. Férias (FE na escala; a pessoa não trabalha nem folga, e esses dias não podem ser trocados): ${(R.ferias || []).map(f => f.name + ' de ' + E.fmt(f.from) + ' a ' + E.fmt(f.to)).join('; ') || 'ninguém'}.
 10. Jornadas: ${R.jornadaOn ? 'em todo dia útil exatamente ' + R.estPorDia + ' técnicos em plantão estendido (PE, 08–20h); em todo sábado, domingo e feriado (inclusive Natal e Ano Novo) todos em PN (08–18h) e EXATAMENTE 1 em plantão integral (PI, 08–20h). Distribua PE, PI e home office de forma justa entre os técnicos, e evite PE logo antes de um fim de semana trabalhado.' : 'cobertura até 20h não está sendo conferida.'} Ao sugerir trocas, diga sempre o código da jornada (PL, HO, PE, PI, PN ou FOLGA).`;
 }
 function buildPrompt(q, withTools) {
@@ -1726,6 +1782,7 @@ function resolveSwaps(trocas) {
     if (pi < 0) erros.push('colaborador não encontrado: ' + t.colaborador);
     else if (di < 0) erros.push('dia fora do período: ' + t.dia);
     else if (!MAP[stt]) erros.push('código inválido: ' + t.status + ' (use PL, HO, PE, PI, PN ou FOLGA; o reduzido PR não é mais usado)');
+    else if (P.people[pi].st[di] === 'FERIAS') erros.push(E.short(P.people[pi].name) + ' está de férias em ' + t.dia + ': não dá para trocar');
     else { const k = state.res.kind(P.days[di].date), [st, jr] = MAP[stt];
       if (k === 'util' && st === 'PRESENTE') erros.push(t.dia + ' é dia útil: use PL, HO, PE ou FOLGA');
       else if (k !== 'util' && st === 'PL') erros.push(t.dia + ' é fim de semana/feriado: use PI, PN, PR ou FOLGA');
