@@ -398,10 +398,12 @@ footer{color:var(--muted);font-size:12px;text-align:center}
     fixed: [{ name: 'LEANDRO', date: '2026-11-14', status: 'PRESENTE' }],
     folgaLivre: ['12-24', '12-31'],
     blocos: [
-      { nome: 'Natal 24 e 25', dates: ['2026-12-24', '2026-12-25'], livre: true, trabalha: ['AURELIANO', 'JORGE', 'WELLINGTON', 'ELIAS', 'PAULO', 'RHONIS'], folga: ['GLAUCO', 'LENILTON', 'TAYNA', 'FERNANDO', 'LEANDRO'] },
-      { nome: 'Folga casada 26 e 27', dates: ['2026-12-26', '2026-12-27'], livre: true, trabalha: ['GLAUCO', 'LENILTON', 'TAYNA', 'FERNANDO', 'LEANDRO'], folga: ['AURELIANO', 'JORGE', 'WELLINGTON', 'ELIAS', 'PAULO', 'RHONIS'] },
-      { nome: 'Ano Novo 31 e 01', dates: ['2026-12-31', '2027-01-01'], livre: true, trabalha: ['GLAUCO', 'LENILTON', 'TAYNA', 'FERNANDO', 'LEANDRO'], folga: ['AURELIANO', 'JORGE', 'WELLINGTON', 'ELIAS', 'PAULO', 'RHONIS'] },
-      { nome: 'Folga casada 02 e 03', dates: ['2027-01-02', '2027-01-03'], livre: true, trabalha: ['AURELIANO', 'JORGE', 'WELLINGTON', 'ELIAS', 'PAULO', 'RHONIS'], folga: ['GLAUCO', 'LENILTON', 'TAYNA', 'FERNANDO', 'LEANDRO'] }
+      // 2026: inverte 2025 (Natal 2025: Glauco, Lenilton, Tayna, Fernando; Ano Novo 2025: Aureliano, Jorge, Wellington, Elias).
+      // Leandro (novo) faz Ano Novo; Paulo faz Natal; Gabriel (supervisor) trabalha Natal e folga Ano Novo; Rhonis fica livre.
+      { nome: 'Natal 24 e 25', dates: ['2026-12-24', '2026-12-25'], livre: true, trabalha: ['AURELIANO', 'JORGE', 'WELLINGTON', 'ELIAS', 'PAULO', 'GABRIEL'], folga: ['GLAUCO', 'LENILTON', 'TAYNA', 'FERNANDO', 'LEANDRO'] },
+      { nome: 'Folga casada 26 e 27', dates: ['2026-12-26', '2026-12-27'], livre: true, trabalha: ['GLAUCO', 'LENILTON', 'TAYNA', 'FERNANDO', 'LEANDRO'], folga: ['AURELIANO', 'JORGE', 'WELLINGTON', 'ELIAS', 'PAULO'] },
+      { nome: 'Ano Novo 31 e 01', dates: ['2026-12-31', '2027-01-01'], livre: true, trabalha: ['GLAUCO', 'LENILTON', 'TAYNA', 'FERNANDO', 'LEANDRO'], folga: ['AURELIANO', 'JORGE', 'WELLINGTON', 'ELIAS', 'PAULO', 'GABRIEL'] },
+      { nome: 'Folga casada 02 e 03', dates: ['2027-01-02', '2027-01-03'], livre: true, trabalha: ['AURELIANO', 'JORGE', 'WELLINGTON', 'ELIAS', 'PAULO'], folga: ['GLAUCO', 'LENILTON', 'TAYNA', 'FERNANDO', 'LEANDRO'] }
     ]  };
   const JOR = { PRES: 'Presencial', HO: 'Home office', EST: 'Plantão estendido 08–20h', INT: 'Plantão integral 08–20h', NOR: 'Plantão normal 08–18h', RED: 'Plantão reduzido 08–13h' };
   const _nc = new Map();
@@ -928,6 +930,11 @@ if (!store.get('mig6', 0)) {
 if (!store.get('mig7', 0)) {
   state.rules.pairs = JSON.parse(JSON.stringify(E.DEFAULT_RULES.pairs));
   if (store.get('rules2', null)) store.set('rules2', state.rules); store.set('mig7', 1);
+}
+// 29/11: Natal/Ano Novo 2026 invertendo 2025; Rhonis livre; Gabriel trabalha Natal e folga Ano Novo
+if (!store.get('mig8', 0)) {
+  state.rules.blocos = JSON.parse(JSON.stringify(E.DEFAULT_RULES.blocos));
+  if (store.get('rules2', null)) store.set('rules2', state.rules); store.set('mig8', 1);
 }
 (function restoreGen() {
   const gen = store.get('gen', []), lastEnd = () => { const L = state.base[state.base.length - 1]; return L.days[L.days.length - 1].date; };
@@ -1754,7 +1761,7 @@ const TOOLS = [
       return res;
     } },
   { name: 'propor_trocas', description: 'Registra o conjunto final de trocas recomendado, para o Gabriel aplicar na grade com um clique. Chame uma vez, no fim, com o melhor conjunto já testado.',
-    inputSchema: { type: 'object', properties: { resumo: { type: 'string', description: 'uma frase com o resultado, ex.: zera os 12 erros' }, trocas: { type: 'array', items: { type: 'object', properties: { colaborador: { type: 'string' }, dia: { type: 'string' }, status: { type: 'string', enum: ['PL', 'HO', 'PE', 'PI', 'PN', 'PR', 'FOLGA'] }, motivo: { type: 'string' } }, required: ['colaborador', 'dia', 'status'] } } }, required: ['trocas'] },
+    inputSchema: { type: 'object', properties: { resumo: { type: 'string', description: 'uma frase com o resultado, ex.: zera os 12 erros' }, trocas: { type: 'array', items: { type: 'object', properties: { colaborador: { type: 'string' }, dia: { type: 'string' }, status: { type: 'string', enum: ['PL', 'HO', 'PE', 'PI', 'PN', 'FOLGA'] }, motivo: { type: 'string' } }, required: ['colaborador', 'dia', 'status'] } } }, required: ['trocas'] },
     execute(input) {
       const { out, erros } = resolveSwaps(input.trocas);
       if (erros.length) throw new Error(erros.join('; '));
