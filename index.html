@@ -977,7 +977,7 @@ function detectTelecom(cols) {
   return (roles.setor && roles.estado && (roles.naf || roles.olt || roles.cdo)) ? roles : null;
 }
 const TR = () => S.tel.roles;
-const isOpen = r => !/conclu|cancel|entreg|encerr|finaliz/i.test(r[TR().estado] || '');
+const isOpen = r => !/conclu|cancel|entreg|encerr|finaliz|fechado|wfm/i.test(r[TR().estado] || '');
 function nafClass(r) {
   const R = TR(), v = R.naf ? r[R.naf] : '';
   if (/sem\s*pot/i.test(v)) return 'sem';

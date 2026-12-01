@@ -3,7 +3,7 @@
 Roda a cada atualização do atividades.csv e mantém movimento.json (só dados da BA, sem técnico)."""
 import csv, io, json, re, sys, os
 
-ESTADO_FIM = re.compile(r'conclu|cancel', re.I)
+ESTADO_FIM = re.compile(r'conclu|cancel|fechado|wfm', re.I)
 RISCO_LIVRE = re.compile(r'^(liberad|n[ãa]o consta|sem cdo)', re.I)
 ARQ = 'movimento.json'
 
