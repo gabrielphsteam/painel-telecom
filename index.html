@@ -452,7 +452,26 @@ async function handleFile(file) {
   try { toast('Lendo ' + file.name + '...'); const buf = await file.arrayBuffer(); S.src = null; loadData(bufToAoa(buf, file.name), file.name); }
   catch (e) { console.error(e); toast('Erro ao ler o arquivo: ' + e.message, true); }
 }
+/* Área de risco: a planilha nova (01/12) traz o detalhe ("OBRA DESCARTADA - AREA DE RISCO"...) no lugar da situação.
+   Converte para as 3 situações de sempre e guarda o detalhe como motivo. Planilha no formato antigo passa sem mudar. */
+const AR_BASE = /^(LIBERADA|IMPEDIMENTO|AREA DE RISCO INDETERMINADO|SEM CDO|N[ÃA]O CONSTA NA BASE)$/i;
+const arSit = v => /AREA DE RISCO/i.test(v) ? (/^OBRA DESCARTADA/i.test(v) ? 'IMPEDIMENTO' : 'AREA DE RISCO INDETERMINADO') : 'LIBERADA';
+function normRiscoAoa(aoa) {
+  if (!aoa || !aoa.length) return aoa;
+  const h = aoa[0].map(x => String(x).trim().toLowerCase()), ia = h.indexOf('area_risco'), im = h.indexOf('area_risco_motivo');
+  if (ia < 0) return aoa;
+  for (let i = 1; i < aoa.length; i++) { const r = aoa[i], v = String(r[ia] == null ? '' : r[ia]).trim(); if (!v || AR_BASE.test(v)) continue; r[ia] = arSit(v); if (im >= 0) r[im] = v; }
+  return aoa;
+}
+function normRiscoInfo(I) {
+  if (!I || !I.total || Object.keys(I.total).every(k => AR_BASE.test(k))) return I;
+  const junta = o => { const n = {}; for (const [k, v] of Object.entries(o || {})) { const s = AR_BASE.test(k) ? k : arSit(k); n[s] = (n[s] || 0) + v; } return n; };
+  I.total = junta(I.total); for (const e in I.estacoes) I.estacoes[e] = junta(I.estacoes[e]);
+  if (I.base_vtal && !/^\d{4}-/.test(I.base_vtal)) I.base_vtal = '';
+  return I;
+}
 function loadData(aoa, name, quiet) {
+  normRiscoAoa(aoa);
   const ds = buildDataset(aoa);
   S.rows = ds.rows; S.cols = ds.cols; S.file = name;
   S.filters = []; S.search = ''; S.dateFrom = S.dateTo = null; S.page = 1; S.sort = { col: null, dir: 1 }; S.gran = 'auto';
@@ -2106,7 +2125,7 @@ async function loadReincInfo() {
 async function loadRiscoInfo() {
   try {
     const r = await gFetch('risco_info.json'); if (!r.ok) return;
-    const txt = await r.text(); if (S.riscoSig === txt) return; S.riscoSig = txt; S.risco = JSON.parse(txt);
+    const txt = await r.text(); if (S.riscoSig === txt) return; S.riscoSig = txt; S.risco = normRiscoInfo(JSON.parse(txt));
     if (S.tel && S.tab === 'risco') renderActive();
   } catch (e) { }
 }

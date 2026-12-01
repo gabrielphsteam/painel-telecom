@@ -4,6 +4,7 @@ Roda a cada atualização do atividades.csv e mantém movimento.json (só dados 
 import csv, io, json, re, sys, os
 
 ESTADO_FIM = re.compile(r'conclu|cancel|fechado|wfm', re.I)
+AR_BASE = re.compile(r'^(liberada|impedimento|area de risco indeterminado|sem cdo|n[ãa]o consta na base)$', re.I)
 RISCO_LIVRE = re.compile(r'^(liberad|n[ãa]o consta|sem cdo)', re.I)
 ARQ = 'movimento.json'
 
@@ -35,6 +36,9 @@ def conjuntos(rows):
             mass[ba] = dict(info, com=r.get('massivo_comunicado'))
         v = r.get('area_risco') or ''
         mot = r.get('area_risco_motivo') or ''
+        if v and not AR_BASE.match(v):  # planilha nova: o detalhe vem em area_risco
+            mot = v
+            v = ('IMPEDIMENTO' if re.match(r'obra descartada', v, re.I) else 'AREA DE RISCO INDETERMINADO') if re.search(r'area de risco', v, re.I) else 'LIBERADA'
         # só conta área de risco com OBRA DESCARTADA (status IMPEDIMENTO); o INDETERMINADO fica de fora
         if v and not RISCO_LIVRE.match(v) and re.search(r'obra descartada', mot, re.I):
             risco[ba] = dict(info, mot=mot)
