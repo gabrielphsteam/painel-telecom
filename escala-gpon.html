@@ -404,10 +404,10 @@ footer{color:var(--muted);font-size:12px;text-align:center}
     folgaLivre: ['12-24', '12-31'],
     blocos: [
       // 2026: inverte 2025 (Natal 2025: Glauco, Lenilton, Tayna, Fernando; Ano Novo 2025: Aureliano, Jorge, Wellington, Elias).
-      // Leandro (novo) faz Ano Novo; Paulo faz Natal; Gabriel (supervisor) trabalha Natal e folga Ano Novo; Rhonis fica livre.
+      // Leandro (novo) faz Ano Novo; Paulo faz Natal; Gabriel (supervisor) trabalha Natal e folga Ano Novo; Rhonis folga Ano Novo (livre no Natal).
       { nome: 'Natal 24 e 25', dates: ['2026-12-24', '2026-12-25'], livre: true, trabalha: ['AURELIANO', 'JORGE', 'WELLINGTON', 'ELIAS', 'PAULO', 'GABRIEL'], folga: ['GLAUCO', 'LENILTON', 'TAYNA', 'FERNANDO', 'LEANDRO'] },
       { nome: 'Folga casada 26 e 27', dates: ['2026-12-26', '2026-12-27'], livre: true, trabalha: ['GLAUCO', 'LENILTON', 'TAYNA', 'FERNANDO', 'LEANDRO'], folga: ['AURELIANO', 'JORGE', 'WELLINGTON', 'ELIAS', 'PAULO'] },
-      { nome: 'Ano Novo 31 e 01', dates: ['2026-12-31', '2027-01-01'], livre: true, trabalha: ['GLAUCO', 'LENILTON', 'TAYNA', 'FERNANDO', 'LEANDRO'], folga: ['AURELIANO', 'JORGE', 'WELLINGTON', 'ELIAS', 'PAULO', 'GABRIEL'] },
+      { nome: 'Ano Novo 31 e 01', dates: ['2026-12-31', '2027-01-01'], livre: true, trabalha: ['GLAUCO', 'LENILTON', 'TAYNA', 'FERNANDO', 'LEANDRO'], folga: ['AURELIANO', 'JORGE', 'WELLINGTON', 'ELIAS', 'PAULO', 'GABRIEL', 'RHONIS'] },
       { nome: 'Folga casada 02 e 03', dates: ['2027-01-02', '2027-01-03'], livre: true, trabalha: ['AURELIANO', 'JORGE', 'WELLINGTON', 'ELIAS', 'PAULO'], folga: ['GLAUCO', 'LENILTON', 'TAYNA', 'FERNANDO', 'LEANDRO'] }
     ]  };
   const JOR = { PRES: 'Presencial até 18h', HO: 'Home office até 18h', EST: 'Home office até 20h (XN)', INT: 'Plantão até 20h (XN)', NOR: 'Plantão 08h às 18h', RED: 'Plantão reduzido 08–13h (não é mais usado)' };
@@ -985,6 +985,11 @@ if (!store.get('mig9', 0)) {
   if (store.get('rules2', null)) store.set('rules2', state.rules); store.set('mig9', 1);
 }
 // 05/12: sábado 7; domingo/feriado 1 monitoramento + 2 atendimento; duplas novas; apoio do Leandro; 2 XN + 1 home por dia útil
+// 05/12: Rhonis folga no Ano Novo (atualiza os blocos salvos no navegador)
+if (!store.get('mig11', 0)) {
+  state.rules.blocos = JSON.parse(JSON.stringify(E.DEFAULT_RULES.blocos));
+  if (store.get('rules2', null)) store.set('rules2', state.rules); store.set('mig11', 1);
+}
 if (!store.get('mig10', 0)) {
   Object.assign(state.rules, { satQty: 7, sunAtend: 2, sunMonit: 1, holAtend: 2, holMonit: 1, holPlan: 0, estPorDia: 2, hoPorDia: 1, fdsUmAte20: true, jornadaOn: true });
   state.rules.pairs = JSON.parse(JSON.stringify(E.DEFAULT_RULES.pairs));
