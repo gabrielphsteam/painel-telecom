@@ -15,7 +15,7 @@
   --pl:#e7ebef; --pl-ink:#3d4b57; --pre:#0b6e8e; --pre-ink:#ffffff; --fol:#f6e6c4; --fol-ink:#7a5410;
   --err:#c4362b; --err-soft:#fbe3e0; --warn:#b7791f; --warn-soft:#fbefd9; --ok:#1f8a5b; --ok-soft:#dcf2e7; --info:#4a6378; --info-soft:#e3eaf0;
   --wk:#e9eef3;
-  --j-azul:#4472c4; --j-azul-ink:#ffffff; --j-verde:#92d050; --j-verde-ink:#1d3a06; --j-amarelo:#ffd966; --j-amarelo-ink:#4d3a00; --j-laranja:#f4b183; --j-laranja-ink:#6b2f07; --j-pn:#f4b183; --j-pn-ink:#6b2f07;
+  --j-azul:#4472c4; --j-azul-ink:#ffffff; --j-verde:#92d050; --j-verde-ink:#1d3a06; --j-amarelo:#ffd966; --j-amarelo-ink:#4d3a00; --j-laranja:#f4b183; --j-laranja-ink:#6b2f07; --j-pn:#f4b183; --j-pn-ink:#6b2f07; --j-xn:#ff0000; --j-xn-ink:#ffffff;
   --display:"Archivo", "Helvetica Neue", Arial, sans-serif; --body:"IBM Plex Sans", "Segoe UI", Arial, sans-serif; --mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
   color-scheme:light;
 }
@@ -24,13 +24,13 @@
   --accent:#4fb3d4; --accent-ink:#06222c; --accent-soft:#173847;
   --pl:#22313d; --pl-ink:#b7c4ce; --pre:#2f8fb0; --pre-ink:#ffffff; --fol:#4a3a1a; --fol-ink:#f3d9a1;
   --err:#ff7a6b; --err-soft:#43211e; --warn:#f0b357; --warn-soft:#3d2e14; --ok:#5fd19a; --ok-soft:#173a2a; --info:#9db4c6; --info-soft:#22313d;
-  --wk:#1a2833; --j-azul:#3e66b3; --j-azul-ink:#ffffff; --j-verde:#79b444; --j-verde-ink:#10240a; --j-amarelo:#e3bd45; --j-amarelo-ink:#2e2300; --j-laranja:#d98e5c; --j-laranja-ink:#2e1405; --j-pn:#7d5238; --j-pn-ink:#fbe6d6; color-scheme:dark; } }
+  --wk:#1a2833; --j-azul:#3e66b3; --j-azul-ink:#ffffff; --j-verde:#79b444; --j-verde-ink:#10240a; --j-amarelo:#e3bd45; --j-amarelo-ink:#2e2300; --j-laranja:#d98e5c; --j-laranja-ink:#2e1405; --j-pn:#7d5238; --j-pn-ink:#fbe6d6; --j-xn:#e5484d; --j-xn-ink:#ffffff; color-scheme:dark; } }
 :root[data-theme="dark"]{
   --bg:#0e161c; --surface:#152029; --surface-2:#1b2a35; --ink:#e3eaef; --muted:#93a3b0; --line:#2a3a47;
   --accent:#4fb3d4; --accent-ink:#06222c; --accent-soft:#173847;
   --pl:#22313d; --pl-ink:#b7c4ce; --pre:#2f8fb0; --pre-ink:#ffffff; --fol:#4a3a1a; --fol-ink:#f3d9a1;
   --err:#ff7a6b; --err-soft:#43211e; --warn:#f0b357; --warn-soft:#3d2e14; --ok:#5fd19a; --ok-soft:#173a2a; --info:#9db4c6; --info-soft:#22313d;
-  --wk:#1a2833; --j-azul:#3e66b3; --j-azul-ink:#ffffff; --j-verde:#79b444; --j-verde-ink:#10240a; --j-amarelo:#e3bd45; --j-amarelo-ink:#2e2300; --j-laranja:#d98e5c; --j-laranja-ink:#2e1405; --j-pn:#7d5238; --j-pn-ink:#fbe6d6; color-scheme:dark; }
+  --wk:#1a2833; --j-azul:#3e66b3; --j-azul-ink:#ffffff; --j-verde:#79b444; --j-verde-ink:#10240a; --j-amarelo:#e3bd45; --j-amarelo-ink:#2e2300; --j-laranja:#d98e5c; --j-laranja-ink:#2e1405; --j-pn:#7d5238; --j-pn-ink:#fbe6d6; --j-xn:#e5484d; --j-xn-ink:#ffffff; color-scheme:dark; }
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--body);}
@@ -96,19 +96,19 @@ table.g{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:100
 .cell.x{background:var(--surface-2);color:var(--muted)}
 .cell.j-PRES{background:var(--j-azul);color:var(--j-azul-ink)}
 .cell.j-HO,.cell.j-RED{background:var(--j-verde);color:var(--j-verde-ink)}
-.cell.j-EST,.cell.j-INT{background:var(--j-amarelo);color:var(--j-amarelo-ink)}
-.cell.FOLGA{background:var(--j-laranja);color:var(--j-laranja-ink)}
+.cell.j-EST,.cell.j-INT{background:var(--j-xn);color:var(--j-xn-ink)}
+.cell.FOLGA{background:transparent;color:var(--muted);font-weight:500}
 .cell.j-NOR{background:var(--j-pn);color:var(--j-pn-ink)}
 .cell.j-UND{background:var(--surface);color:var(--muted);outline:1.5px dashed var(--muted);outline-offset:-2px}
 .cell.j-SUP{background:var(--pl);color:var(--pl-ink)}
-.cell.FERIAS{background:#d9d2e9;color:#3f3151}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cell.FERIAS{background:#4b3f63;color:#e6def5}}
-:root[data-theme="dark"] .cell.FERIAS{background:#4b3f63;color:#e6def5}
+.cell.FERIAS{background:#d9d9d9;color:#404040}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cell.FERIAS{background:#3a434b;color:#d5dbe0}}
+:root[data-theme="dark"] .cell.FERIAS{background:#3a434b;color:#d5dbe0}
 .jleg{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:6px 14px;font-size:12px;color:var(--muted);margin-bottom:10px}
 .jleg div{display:flex;gap:6px;align-items:center}
 .jleg .sw{width:26px;flex:none}
-.cell.bad{box-shadow:0 0 0 2px var(--err)}
-.cell.warn{box-shadow:0 0 0 2px var(--warn)}
+.cell.bad{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--err)}
+.cell.warn{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--warn)}
 .cell.edited::after{content:"";position:absolute;top:-3px;right:-3px;width:7px;height:7px;border-radius:50%;background:var(--warn);border:1.5px solid var(--surface)}
 .editing .cell{cursor:pointer}
 .editing .cell:hover{transform:scale(1.08)}
@@ -248,25 +248,23 @@ footer{color:var(--muted);font-size:12px;text-align:center}
         <div class="legend">
           <span><span class="sw" style="box-shadow:0 0 0 2px var(--err)"></span>Quebra regra</span>
           <span><span class="sw" style="box-shadow:0 0 0 2px var(--warn)"></span>Atenção</span>
-          <span><span class="sw" style="outline:1.5px dashed var(--muted);outline-offset:-2px"></span>Sem cor de jornada</span>
         </div>
       </div>
-      <details class="legbox"><summary>Legenda das cores</summary><div class="jleg" id="jleg">
-        <div><span class="sw" style="background:var(--j-azul);color:var(--j-azul-ink)">PL</span>Presencial · seg a sex</div>
-        <div><span class="sw" style="background:var(--j-verde);color:var(--j-verde-ink)">HO</span>Home office · seg a sex</div>
-        <div><span class="sw" style="background:var(--j-amarelo);color:var(--j-amarelo-ink)">PE</span>Plantão estendido 08–20h · seg a sex</div>
-        <div><span class="sw" style="background:var(--j-amarelo);color:var(--j-amarelo-ink)">PI</span>Plantão integral 08–20h · fim de semana/feriado</div>
-        <div><span class="sw" style="background:var(--j-pn);color:var(--j-pn-ink)">PN</span>Plantão normal 08–18h · fim de semana/feriado</div>
-        <div><span class="sw" style="background:var(--j-laranja);color:var(--j-laranja-ink)">F</span>Folga · qualquer dia</div>
-        <div><span class="sw cell FERIAS" style="display:inline-block">FE</span>Férias · cadastradas na aba Regras</div>
-      </div></details>
+      <div class="jleg" id="jleg" role="list" aria-label="Legenda">
+        <div role="listitem"><span class="sw" style="background:var(--j-azul);color:var(--j-azul-ink)">PL</span>Presencial até 18h</div>
+        <div role="listitem"><span class="sw" style="background:var(--j-verde);color:var(--j-verde-ink)">PL</span>Home office até 18h</div>
+        <div role="listitem"><span class="sw" style="background:var(--j-xn);color:var(--j-xn-ink)">XN</span>Até 20h</div>
+        <div role="listitem"><span class="sw" style="background:var(--j-pn);color:var(--j-pn-ink)">PL</span>Plantão sáb, dom e feriado</div>
+        <div role="listitem"><span class="sw" style="color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)">FO</span>Folga</div>
+        <div role="listitem"><span class="sw" style="background:#d9d9d9;color:#404040">FE</span>Férias</div>
+      </div>
       <div class="filters" role="group" aria-label="Mostrar colunas">
         <button class="chip" type="button" data-view="all" aria-pressed="true">Todos os dias</button>
         <button class="chip" type="button" data-view="wk" aria-pressed="false">Só sáb, dom e feriado</button>
         <span style="flex:1"></span>
         <button class="btn" id="btnEdit" type="button" aria-pressed="false">✏ Simular trocas</button>
         <button class="btn" id="btnUndo" type="button" disabled>↩ Desfazer</button>
-        <span class="muted" id="editHint" style="font-size:12.5px;display:none">Clique numa célula para trocar. Dia útil: PL → HO → PE → F. Fim de semana/feriado: PN → PI → F. A auditoria refaz na hora.</span>
+        <span class="muted" id="editHint" style="font-size:12.5px;display:none">Clique numa célula para trocar. Dia útil: PL azul → PL verde → XN → FO. Fim de semana/feriado: PL laranja → XN → FO. A auditoria refaz na hora.</span>
       </div>
       <div class="note warn" id="draftBar" style="display:none;gap:8px 12px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
         <span style="flex:1;min-width:220px"><b>Rascunho do próximo período.</b> Gere uma versão automática, ajuste à mão ou peça à IA, e baixe o Excel quando estiver pronto. Feriados nacionais já marcados; clique no dia para marcar ou desmarcar outro.</span>
@@ -387,18 +385,20 @@ footer{color:var(--muted);font-size:12px;text-align:center}
   const GROUPS = { atend: 'Atendimento', monit: 'Monitoramento', plan: 'Planilhas', novato: 'Novato', sup: 'Supervisor' };
   const DEFAULT_RULES = {
     maxConsec: 12,
-    satQty: 8,
+    satQty: 7,
     sunAtend: 2, sunMonit: 1,
-    holPct: 50, holAtend: 3, holMonit: 1, holPlan: 1,
+    holPct: 50, holAtend: 2, holMonit: 1, holPlan: 0,
     folgaSabDom: 2, folgaDomSeg: 1,
     casadaMin: 1, casada100Max: 2,
     groups: { GLAUCO: 'atend', AURELIANO: 'atend', TAYNA: 'atend', JORGE: 'atend', ELIAS: 'atend', FERNANDO: 'atend', RHONIS: 'atend', LENILTON: 'monit', WELLINGTON: 'monit', LEANDRO: 'plan', 'PAULO ENOQUE': 'plan', GABRIEL: 'sup' },
-    // duplas: nunca folgam juntas (todo dia pelo menos 1 trabalha), exceto nos dias de "folgaOk"; em "umSo" exatamente 1 trabalha (sábado os dois podem)
-    // Leandro x Paulo podem folgar juntos no domingo: Planilhas não entra no domingo e Gabriel cobre
-    pairs: [{ a: 'LENILTON', b: 'WELLINGTON', umSo: { dom: true, fer: true } }, { a: 'LEANDRO', b: 'PAULO ENOQUE', umSo: { fer: true }, folgaOk: { dom: true } }],
+    // duplas: nuncaFolga = nunca de folga juntos (exceto nos dias de folgaOk); umSo = nesses dias nunca trabalham juntos
+    // Lenilton x Wellington: juntos no sábado pode; domingo/feriado nunca juntos. Glauco x Aureliano: no sábado pelo menos 1 trabalha (jumpers)
+    pairs: [{ a: 'LENILTON', b: 'WELLINGTON', nuncaFolga: false, umSo: { dom: true, fer: true } }, { a: 'GLAUCO', b: 'AURELIANO', nuncaFolga: true, folgaOk: { util: true, dom: true, fer: true }, motivo: 'para executar os jumpers' }],
+    // Leandro: no sábado precisa de Lenilton ou Wellington junto; no domingo/feriado conta como o 1 do monitoramento
+    monitApoio: { on: true, nome: 'LEANDRO', com: ['LENILTON', 'WELLINGTON'] },
     supCover: false,
     folgasMin: 4, folgasMax: 7, folgaUtilMax: 2, folgaUtilDia: 1, folgaDuplaSemana: 2,
-    estPorDia: 2, intMin: 1, fdsUmAte20: true, presSemCor: 'NOR', jornadaOn: true, folgaUtilRegra: false,
+    estPorDia: 2, hoPorDia: 1, intMin: 1, fdsUmAte20: true, presSemCor: 'NOR', jornadaOn: true, folgaUtilRegra: false,
     fixed: [{ name: 'LEANDRO', date: '2026-11-14', status: 'PRESENTE' }],
     ferias: [{ name: 'TAYNA', from: '2026-11-30', to: '2026-12-29' }],
     folgaLivre: ['12-24', '12-31'],
@@ -410,7 +410,7 @@ footer{color:var(--muted);font-size:12px;text-align:center}
       { nome: 'Ano Novo 31 e 01', dates: ['2026-12-31', '2027-01-01'], livre: true, trabalha: ['GLAUCO', 'LENILTON', 'TAYNA', 'FERNANDO', 'LEANDRO'], folga: ['AURELIANO', 'JORGE', 'WELLINGTON', 'ELIAS', 'PAULO', 'GABRIEL'] },
       { nome: 'Folga casada 02 e 03', dates: ['2027-01-02', '2027-01-03'], livre: true, trabalha: ['AURELIANO', 'JORGE', 'WELLINGTON', 'ELIAS', 'PAULO'], folga: ['GLAUCO', 'LENILTON', 'TAYNA', 'FERNANDO', 'LEANDRO'] }
     ]  };
-  const JOR = { PRES: 'Presencial', HO: 'Home office', EST: 'Plantão estendido 08–20h', INT: 'Plantão integral 08–20h', NOR: 'Plantão normal 08–18h', RED: 'Plantão reduzido 08–13h' };
+  const JOR = { PRES: 'Presencial até 18h', HO: 'Home office até 18h', EST: 'Home office até 20h (XN)', INT: 'Plantão até 20h (XN)', NOR: 'Plantão 08h às 18h', RED: 'Plantão reduzido 08–13h (não é mais usado)' };
   const _nc = new Map();
   const norm = t => { const k = String(t || ''); let v = _nc.get(k); if (v === undefined) { v = k.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase(); _nc.set(k, v); } return v; };
   const _gc = new WeakMap();
@@ -546,7 +546,8 @@ footer{color:var(--muted);font-size:12px;text-align:center}
     });
 
     const names = list => list.map(pi => short(people[pi].name)).join(', ') || 'ninguém';
-    const presBy = di => { const o = { atend: [], monit: [], plan: [], novato: [], all: [] }; people.forEach((p, pi) => { const g = grp(p); if (g !== 'sup' && st(pi, di) === 'PRESENTE') { o[g].push(pi); o.all.push(pi); } }); return o; };
+    const MA = rules.monitApoio || {}, apoioIdx = MA.on && MA.nome ? findIdx(people, MA.nome) : -1;
+    const presBy = di => { const o = { atend: [], monit: [], plan: [], novato: [], all: [] }; people.forEach((p, pi) => { const g = pi === apoioIdx ? 'monit' : grp(p); if (g !== 'sup' && st(pi, di) === 'PRESENTE') { o[g].push(pi); o.all.push(pi); } }); return o; };
     const nTech = people.filter(p => grp(p) !== 'sup').length;
     const holMin = rules.holAtend + rules.holMonit + rules.holPlan, holMax = holMin;
     // R2 – sábado: quantidade
@@ -559,6 +560,14 @@ footer{color:var(--muted);font-size:12px;text-align:center}
           add({ rule: 'sab', sev: 'erro', over: Math.abs(n - target), title: fmtW(d.date) + ': ' + n + ' presentes (meta ' + target + ')',
             detail: 'Sábado ' + fmt(d.date) + ' tem ' + n + ' técnicos PRESENTE; a regra pede exatamente ' + target + '. ' + (n > target ? 'Sobram ' + (n - target) + '.' : 'Faltam ' + (target - n) + '.') + ' Presentes: ' + names(pr.all) + '.',
             people: pr.all, dates: [d.date] }, [], [di]);
+      }
+      // Sábado: quando o Leandro trabalha, Lenilton ou Wellington também trabalha (apoio no monitoramento)
+      if (k === 'sab' && apoioIdx >= 0 && st(apoioIdx, di) === 'PRESENTE') {
+        const com = (MA.com || []).map(n => findIdx(people, n)).filter(x => x >= 0);
+        if (com.length && !com.some(pi => st(pi, di) === 'PRESENTE'))
+          add({ rule: 'apoio', sev: 'erro', over: 1, title: short(people[apoioIdx].name) + ' sem apoio no monitoramento em ' + fmtW(d.date),
+            detail: people[apoioIdx].name + ' trabalha no sábado ' + fmt(d.date) + ' e precisa de ' + com.map(pi => short(people[pi].name)).join(' ou ') + ' de plantão para ajudar no monitoramento.',
+            people: [apoioIdx].concat(com), dates: [d.date] }, [[apoioIdx, di]].concat(com.map(pi => [pi, di])));
       }
       // R3 – domingo: 3 = 2 Atendimento + 1 Monitoramento
       if (k === 'dom') {
@@ -660,7 +669,7 @@ footer{color:var(--muted);font-size:12px;text-align:center}
         if (livre(d.date) || !a || !b) return;
         if (pr.nuncaFolga !== false && !(pr.folgaOk || {})[k] && a === 'FOLGA' && b === 'FOLGA')
           add({ rule: 'par', sev: 'erro', title: short(people[A].name) + ' e ' + short(people[B].name) + ' de folga juntos em ' + fmtW(d.date),
-            detail: people[A].name + ' e ' + people[B].name + ' estão de FOLGA no mesmo dia (' + fmtW(d.date) + '). Essa dupla nunca folga junta: pelo menos 1 dos dois precisa trabalhar.',
+            detail: people[A].name + ' e ' + people[B].name + ' estão de FOLGA no mesmo dia (' + fmtW(d.date) + '). Essa dupla nunca folga junta' + ((pr.folgaOk || {}).util ? ' aos sábados' : '') + ': pelo menos 1 dos dois precisa trabalhar' + (pr.motivo ? ' ' + pr.motivo : '') + '.',
             people: [A, B], dates: [d.date] }, [[A, di], [B, di]]);
         else if ((pr.umSo || {})[k] && isWork(a) && isWork(b))
           add({ rule: 'par', sev: 'erro', title: short(people[A].name) + ' e ' + short(people[B].name) + ' juntos em ' + fmtW(d.date),
@@ -714,18 +723,22 @@ footer{color:var(--muted);font-size:12px;text-align:center}
         // Regra 4 (vale também nos blocos de Natal/Ano Novo): todos em PN 08–18h e exatamente 1 em PI até 20h; reduzido não é mais usado
         if (k !== 'util' && rules.fdsUmAte20 !== false && pr0(di) && (c.INT.length !== 1 || c.RED.length))
           add({ rule: 'jornada', sev: 'erro', title: fmtW(d.date) + ': ' + (c.RED.length ? c.RED.length + ' em reduzido 08–13h (não é mais usado)' : c.INT.length + ' até 20h (deve ser exatamente 1)'),
-            detail: 'Em sábado, domingo e feriado todos trabalham 08h às 18h (PN, PRESENTE laranja) e exatamente 1 fica até 20h (PI, PRESENTE amarelo). Em ' + fmtW(d.date) + ': até 20h ' + (names(c.INT) || 'ninguém') + (c.RED.length ? '; reduzido 08–13h (não é mais usado) ' + names(c.RED) : '') + (c.und.length ? '; sem cor de jornada ' + names(c.und) : '') + '.',
+            detail: 'Em sábado, domingo e feriado todos trabalham 08h às 18h (PL laranja) e exatamente 1 fica até 20h (XN). Em ' + fmtW(d.date) + ': até 20h ' + (names(c.INT) || 'ninguém') + (c.RED.length ? '; reduzido 08–13h (não é mais usado) ' + names(c.RED) : '') + (c.und.length ? '; sem cor de jornada ' + names(c.und) : '') + '.',
             people: c.INT.concat(c.RED, c.und), dates: [d.date] }, (c.INT.length > 1 ? c.INT : []).concat(c.RED, c.INT.length ? [] : c.und).map(pi => [pi, di]), [di]);
         if (livre(d.date)) return;
         if (k === 'util' && c.EST.length !== rules.estPorDia)
-          add({ rule: 'jornada', sev: 'alerta', title: fmtW(d.date) + ': ' + c.EST.length + ' em plantão estendido (padrão ' + rules.estPorDia + ')',
-            detail: 'Em ' + fmtW(d.date) + ' estão de plantão estendido (PL amarelo, 08h às 20h): ' + names(c.EST) + '. O padrão é ' + rules.estPorDia + ' por dia útil, para a sala ficar coberta até 20h.',
+          add({ rule: 'jornada', sev: 'erro', over: Math.abs(c.EST.length - rules.estPorDia), title: fmtW(d.date) + ': ' + c.EST.length + ' em XN até 20h (meta ' + rules.estPorDia + ')',
+            detail: 'Em ' + fmtW(d.date) + ' estão em XN (home office até 20h): ' + names(c.EST) + '. Todo dia útil precisa de exatamente ' + rules.estPorDia + ' até 20h.',
             people: c.EST, dates: [d.date] }, c.EST.map(pi => [pi, di]), [di]);
+        if (k === 'util' && rules.hoPorDia != null && c.HO.length !== rules.hoPorDia)
+          add({ rule: 'jornada', sev: 'erro', over: Math.abs(c.HO.length - rules.hoPorDia), title: fmtW(d.date) + ': ' + c.HO.length + ' em home até 18h (meta ' + rules.hoPorDia + ')',
+            detail: 'Em ' + fmtW(d.date) + ' estão em home office até 18h (PL verde): ' + names(c.HO) + '. Todo dia útil precisa de exatamente ' + rules.hoPorDia + '.',
+            people: c.HO, dates: [d.date] }, c.HO.map(pi => [pi, di]), [di]);
       });
       const und = []; days.forEach((d, di) => jcount[di].und.forEach(pi => und.push([pi, di])));
       if (und.length)
         add({ rule: 'jornada', sev: 'info', title: und.length + ' presença(s) sem cor de jornada',
-          detail: und.length + ' células PRESENTE estão com cor fora da legenda (nem amarelo = integral 08–20h, nem laranja = normal 08–18h). Pinte na planilha ou escolha em "Regras aplicadas" como contar essas células.',
+          detail: und.length + ' células PRESENTE estão com cor fora da legenda (nem vermelho = XN até 20h, nem laranja = plantão 08–18h). Pinte na planilha ou escolha em "Regras aplicadas" como contar essas células.',
           people: [...new Set(und.map(x => x[0]))], dates: [] }, []);
     }
 
@@ -971,6 +984,13 @@ if (!store.get('mig9', 0)) {
   Object.assign(state.rules, { folgaUtilRegra: false, folgaUtilDia: 1, folgaDuplaSemana: 2, folgaUtilMax: 2 });
   if (store.get('rules2', null)) store.set('rules2', state.rules); store.set('mig9', 1);
 }
+// 05/12: sábado 7; domingo/feriado 1 monitoramento + 2 atendimento; duplas novas; apoio do Leandro; 2 XN + 1 home por dia útil
+if (!store.get('mig10', 0)) {
+  Object.assign(state.rules, { satQty: 7, sunAtend: 2, sunMonit: 1, holAtend: 2, holMonit: 1, holPlan: 0, estPorDia: 2, hoPorDia: 1, fdsUmAte20: true, jornadaOn: true });
+  state.rules.pairs = JSON.parse(JSON.stringify(E.DEFAULT_RULES.pairs));
+  state.rules.monitApoio = JSON.parse(JSON.stringify(E.DEFAULT_RULES.monitApoio));
+  if (store.get('rules2', null)) store.set('rules2', state.rules); store.set('mig10', 1);
+}
 if (!store.get('mig8', 0)) {
   state.rules.blocos = JSON.parse(JSON.stringify(E.DEFAULT_RULES.blocos));
   if (store.get('rules2', null)) store.set('rules2', state.rules); store.set('mig8', 1);
@@ -1013,21 +1033,24 @@ function applyEdits() {
 const editKey = (pi, p, d) => pi + '|' + (p.id || p.name) + '|' + d.date;
 const nEdits = () => Object.keys(state.edits).length;
 const abbr = s => s === 'PRESENTE' ? 'P' : s === 'FOLGA' ? 'F' : s === 'PL' ? 'PL' : (s ? '?' : '–');
-const JAB = { PRES: 'PL', HO: 'HO', EST: 'PE', INT: 'PI', NOR: 'PN', RED: 'PR' };
+const JAB = { PRES: 'PL', HO: 'HO', EST: 'PE', INT: 'PI', NOR: 'PN', RED: 'PR' }; // códigos internos (IA)
+const VIS = { PRES: 'PL', HO: 'PL', EST: 'XN', INT: 'XN', NOR: 'PL', RED: 'PR' }; // códigos da planilha
 function cellInfo(pi, di) {
   const P = per(), r = state.res, s = P.people[pi].st[di], j = r.jor[pi][di], sup = r.groupsOf[pi] === 'sup';
-  if (s === 'FOLGA') return { cls: 'FOLGA', lab: 'F', name: 'Folga' };
+  if (s === 'FOLGA') return { cls: 'FOLGA', lab: 'FO', name: 'Folga' };
   if (s === 'FERIAS') return { cls: 'FERIAS', lab: 'FE', name: 'Férias' };
   if (!s) return { cls: 'x', lab: '–', name: 'vazio' };
   if (sup && !(P.people[pi].jr || [])[di]) return { cls: 'j-SUP', lab: s === 'PRESENTE' ? 'P' : 'PL', name: s === 'PRESENTE' ? 'Presente' : 'Plantão' };
-  if (j) return { cls: 'j-' + j, lab: JAB[j], name: E.JOR[j] };
+  if (j) return { cls: 'j-' + j, lab: VIS[j], name: E.JOR[j] };
   if (s === 'PRESENTE') return { cls: 'j-UND', lab: 'P?', name: 'Presente, sem cor de jornada' };
   return { cls: s, lab: abbr(s), name: s };
 }
-const XCOL = { PRES: '4472C4', HO: '92D050', EST: 'FFD966', INT: 'FFD966', NOR: 'F4B183', RED: '92D050', FOLGA: 'F4B183', FERIAS: 'D9D2E9', UND: 'FFFFFF', SUP: 'D9D9D9' };
-const XINK = { PRES: 'FFFFFF', HO: '1D3A06', EST: '4D3A00', INT: '4D3A00', NOR: '6B2F07', RED: '1D3A06', FOLGA: '6B2F07', FERIAS: '3F3151', UND: '7F7F7F', SUP: '3D4B57' };
+const XCOL = { PRES: '4472C4', HO: '92D050', EST: 'FF0000', INT: 'FF0000', NOR: 'F4B183', RED: '92D050', FOLGA: 'FFFFFF', FERIAS: 'D9D9D9', UND: 'FFFFFF', SUP: 'D9D9D9' };
+const XINK = { PRES: 'FFFFFF', HO: '1D3A06', EST: 'FFFFFF', INT: 'FFFFFF', NOR: '6B2F07', RED: '1D3A06', FOLGA: '7F7F7F', FERIAS: '404040', UND: '7F7F7F', SUP: '3D4B57' };
 function xKey(pi, di) { const s = per().people[pi].st[di], j = state.res.jor[pi][di]; if (s === 'FOLGA') return 'FOLGA'; if (s === 'FERIAS') return 'FERIAS'; if (!s) return null; if (state.res.groupsOf[pi] === 'sup' && !(per().people[pi].jr || [])[di]) return 'SUP'; return j || (s === 'PRESENTE' ? 'UND' : 'PRES'); }
 const cellCode = (pi, di) => { const s = per().people[pi].st[di], j = state.res.jor[pi][di]; return s === 'FOLGA' ? 'F' : s === 'FERIAS' ? 'FE' : !s ? '' : j ? JAB[j] : s === 'PRESENTE' ? 'P?' : 'PL'; };
+const visCode = (pi, di) => { const s = per().people[pi].st[di], j = state.res.jor[pi][di]; return s === 'FOLGA' ? 'FO' : s === 'FERIAS' ? 'FE' : !s ? '' : j ? VIS[j] : 'PL'; };
+const codeLabel = c => ({ PL: 'PL azul', HO: 'PL verde', PE: 'XN', PI: 'XN', PN: 'PL laranja', F: 'FO', FOLGA: 'FO', FE: 'FE' }[c] || c);
 const per = () => state.periods[state.p];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', 2600); }
@@ -1110,18 +1133,20 @@ function renderGrid() {
     });
     h += '</tr>';
   });
-  h += '</tbody><tfoot><tr><td class="nm">Técnicos presentes</td>';
+  // dias dos blocos de Natal/Ano Novo seguem os blocos fixos: contagens ficam neutras (sem vermelho)
+  const LIV = new Set((r.rules.blocos || []).filter(b => b.livre).flatMap(b => b.dates));
+  h += '</tbody><tfoot><tr><td class="nm">Trabalhando</td>';
   cols.forEach(({ di, k }) => {
     const c = r.counts[di].PRESENTE + (k === 'util' ? r.counts[di].PL : 0);
-    const tgt = k === 'sab' ? [r.rules.satQty, r.rules.satQty] : k === 'dom' ? [r.rules.sunAtend + r.rules.sunMonit, r.rules.sunAtend + r.rules.sunMonit] : k === 'fer' ? [r.holMin, r.holMax] : null;
+    const tgt = LIV.has(P.days[di].date) ? null : k === 'sab' ? [r.rules.satQty, r.rules.satQty] : k === 'dom' ? [r.rules.sunAtend + r.rules.sunMonit, r.rules.sunAtend + r.rules.sunMonit] : k === 'fer' ? [r.holMin, r.holMax] : null;
     h += `<td>${tgt ? `<span class="cnt ${c >= tgt[0] && c <= tgt[1] ? 'ok' : 'bad'}" title="Meta ${tgt[0] === tgt[1] ? tgt[0] : tgt[0] + ' a ' + tgt[1]}">${c}</span>` : `<span class="muted">${c}</span>`}</td>`;
   });
-  h += '</tr><tr><td class="nm" title="Plantão estendido (dia útil) ou integral (fim de semana/feriado)">Até 20h (PE/PI)</td>';
+  h += '</tr><tr><td class="nm">Até 20h (XN)</td>';
   cols.forEach(({ di, k }) => { const c = r.jcount[di], n = k === 'util' ? c.EST.length : c.INT.length, ok = k === 'util' ? n === r.rules.estPorDia : (n === 1 || !r.counts[di].PRESENTE);
-    h += `<td>${r.rules.jornadaOn ? `<span class="cnt ${ok ? 'ok' : 'bad'}" title="${k === 'util' ? 'Padrão ' + r.rules.estPorDia : 'Exatamente 1'}">${n}</span>` : n}</td>`; });
-  h += '</tr><tr><td class="nm">Home office</td>';
-  cols.forEach(({ di, k }) => { const c = r.jcount[di]; h += `<td class="muted">${k === 'util' ? c.HO.length : ''}</td>`; });
-  h += '</tr><tr><td class="nm">Técnicos de folga</td>';
+    h += `<td>${r.rules.jornadaOn && !(k === 'util' && LIV.has(P.days[di].date)) ? `<span class="cnt ${ok ? 'ok' : 'bad'}" title="${k === 'util' ? 'Meta ' + r.rules.estPorDia : 'Exatamente 1'}">${n}</span>` : `<span class="muted">${n}</span>`}</td>`; });
+  h += '</tr><tr><td class="nm">Home até 18h</td>';
+  cols.forEach(({ di, k }) => { const c = r.jcount[di]; h += `<td>${k !== 'util' ? '' : LIV.has(P.days[di].date) ? `<span class="muted">${c.HO.length}</span>` : `<span class="cnt ${c.HO.length === r.rules.hoPorDia ? 'ok' : 'bad'}">${c.HO.length}</span>`}</td>`; });
+  h += '</tr><tr><td class="nm">De folga</td>';
   cols.forEach(({ di }) => h += `<td class="muted">${r.counts[di].FOLGA}</td>`);
   h += '</tr></tfoot>';
   const g = $('#grid'); g.innerHTML = h;
@@ -1176,11 +1201,11 @@ function renderWeekends() {
   rows.forEach(x => {
     if (x.w) {
       const w = x.w, ps = r.presBy(w.si), sOk = r.counts[w.di].PRESENTE === r.rules.satQty;
-      const dOk = ps.atend.length === r.rules.sunAtend && ps.monit.length === r.rules.sunMonit && !ps.plan.length && !ps.novato.length;
+      const dOk = !r.issues.some(i => i.rule === 'dom' && i.sev === 'erro' && i.dates.includes(w.sun));
       const plan = [w.di, w.si].map(di => r.coverage[di] ? 'ok' : 'descoberta');
       h += `<tr class="clk" data-wk="${w.di}"><td><b>${E.fmt(w.sat)} e ${E.fmt(w.sun)}</b></td><td>${pill(sOk, r.counts[w.di].PRESENTE + '/' + r.rules.satQty)}</td><td>${pill(dOk, ps.all.length + '/' + sunT)} <span class="muted">${ps.atend.length} At · ${ps.monit.length} Mo${ps.plan.length + ps.novato.length ? ' · ' + (ps.plan.length + ps.novato.length) + ' outro' : ''}</span></td><td>${pill(w.sd.length === r.rules.folgaSabDom, w.sd.length + '/' + r.rules.folgaSabDom)} <span class="muted">${nm(w.sd)}</span></td><td>${w.monKnown ? pill(w.dsg.length === r.rules.folgaDomSeg, w.dsg.length + '/' + r.rules.folgaDomSeg) + ' <span class="muted">' + nm(w.dsg) + '</span>' : '<span class="pill info">—</span> <span class="muted">segunda fora da escala</span>'}</td><td>${plan.map((p, i) => `<span class="pill ${p === 'ok' || (S >= 0 && ['PL', 'PRESENTE'].includes(P.people[S].st[[w.di, w.si][i]])) ? 'ok' : 'erro'}">${i ? 'Dom' : 'Sáb'} ${p === 'ok' ? 'Le/Pa' : 'Gabriel'}</span>`).join('')}</td><td class="num">${S >= 0 ? abbr(P.people[S].st[w.di]) + ' / ' + abbr(P.people[S].st[w.si]) : '—'}</td></tr>`;
     } else {
-      const di = x.hol, ps = r.presBy(di), n = ps.all.length, ok = n >= r.holMin && n <= r.holMax;
+      const di = x.hol, ps = r.presBy(di), n = ps.all.length, ok = !r.issues.some(i => i.rule === 'fer' && i.sev === 'erro' && i.dates.includes(x.date));
       h += `<tr class="clk" data-wk="${di}" style="background:var(--accent-soft)"><td><b>${E.fmtW(x.date)}</b><br><span class="pill info">Feriado</span></td><td class="muted">—</td><td>${pill(ok, n + '/' + (r.holMin === r.holMax ? r.holMin : r.holMin + '–' + r.holMax))} <span class="muted">${ps.atend.length} At · ${ps.monit.length} Mo · ${ps.plan.length} Pl${ps.novato.length ? ' · ' + ps.novato.length + ' Nov' : ''}</span></td><td class="muted">—</td><td class="muted">—</td><td><span class="pill ${r.coverage[di] ? 'ok' : 'erro'}">${r.coverage[di] ? nm(ps.plan) : 'Gabriel'}</span></td><td class="num">${S >= 0 ? abbr(P.people[S].st[di]) : '—'}</td></tr>`;
     }
   });
@@ -1203,7 +1228,7 @@ function renderJornadas() {
   const avg = k => tech.reduce((a, pi) => a + r.load[pi][k], 0) / (tech.length || 1);
   const av = { EST: avg('EST'), HO: avg('HO'), INT: avg('INT') };
   const hl = (v, a) => Math.abs(v - a) >= 2 ? ` style="color:${v > a ? 'var(--err)' : 'var(--warn)'};font-weight:700"` : '';
-  let h = '<thead><tr><th>Colaborador</th><th>Presencial</th><th>Home office</th><th>Plantão estendido</th><th>Integral 08–20h</th><th>Normal 08–18h</th><th>Sem cor</th></tr></thead><tbody>';
+  let h = '<thead><tr><th>Colaborador</th><th>PL presencial</th><th>PL home 18h</th><th>XN dia útil</th><th>XN fim de semana</th><th>PL plantão</th><th>Sem cor</th></tr></thead><tbody>';
   P.people.forEach((p, pi) => {
     const L = r.load[pi], und = P.days.filter((d, di) => p.st[di] === 'PRESENTE' && !r.jor[pi][di]).length;
     h += `<tr class="clk" data-person="${pi}"><td>${esc(E.short(p.name))} <span class="muted" style="font-size:11.5px">${E.GROUPS[r.groupsOf[pi]]}</span></td><td class="num">${L.PRES}</td><td class="num"${r.groupsOf[pi] !== 'sup' ? hl(L.HO, av.HO) : ''}>${L.HO}</td><td class="num"${r.groupsOf[pi] !== 'sup' ? hl(L.EST, av.EST) : ''}>${L.EST}</td><td class="num">${L.INT}</td><td class="num">${L.NOR}</td><td class="num muted">${und || '—'}</td></tr>`;
@@ -1225,17 +1250,17 @@ function renderRules() {
   const fixed = R.fixed.map((f, i) => `<div class="row" style="font-size:13px"><span>${esc(f.name)} ${f.status} em ${E.fmtW(f.date)}</span><button class="chip" type="button" data-fxdel="${i}">Remover</button></div>`).join('') || '<span class="muted" style="font-size:12.5px">Nenhuma</span>';
   $('#rulesForm').innerHTML = `
     <div class="rg"><b>Fadiga</b>${num('maxConsec', 'máximo de dias seguidos trabalhando (PL ou presente). Conta o fim do período anterior.')}</div>
-    <div class="rg"><b>Sábados e domingos</b>${num('satQty', 'técnicos operando todo sábado')}${num('sunAtend', 'do Atendimento todo domingo')}${num('sunMonit', 'do Monitoramento todo domingo')}<span class="muted" style="font-size:12px">Planilhas e novato ficam fora do domingo; Gabriel cobre Planilhas.</span></div>
+    <div class="rg"><b>Sábados e domingos</b>${num('satQty', 'técnicos operando todo sábado')}${num('sunAtend', 'do Atendimento todo domingo')}${num('sunMonit', 'do Monitoramento todo domingo')}<label><input type="checkbox" id="r_apoio" ${(R.monitApoio || {}).on ? 'checked' : ''}> Leandro: no sábado precisa de Lenilton ou Wellington junto; no domingo e feriado conta como o 1 do monitoramento</label><span class="muted" style="font-size:12px">Paulo (Planilhas) fica fora do domingo e do feriado; Gabriel cobre Planilhas.</span></div>
     <div class="rg"><b>Feriados</b>${num('holAtend', 'do Atendimento (exatamente)')}${num('holMonit', 'do Monitoramento (exatamente)')}${num('holPlan', 'de Planilhas, intercalando Leandro e Paulo')}</div>
     <div class="rg"><b>Quantidade de folgas</b>${num('folgasMin', 'folgas no mínimo por pessoa (período de 31 dias)')}${num('folgasMax', 'folgas no máximo por pessoa')}${num('folgaUtilDia', 'técnico(s) de folga por dia útil (seg a sex)')}${num('folgaUtilMax', 'de folga, no máximo, nos dias de folga dupla')}${num('folgaDuplaSemana', 'dias por semana que podem ter folga dupla')}<label><input type="checkbox" id="r_fu" ${R.folgaUtilRegra ? 'checked' : ''}> Só permitir folga em dia útil na segunda-feira da folga casada Dom+Seg</label></div>
     <div class="rg"><b>Folgas casadas</b>${num('folgaSabDom', 'Sáb+Dom (100%) por fim de semana')}${num('folgaDomSeg', 'Dom+Seg (estendida) por fim de semana')}${num('casadaMin', 'mínimo por colaborador no período')}${num('casada100Max', 'máximo de Sáb+Dom por colaborador')}</div>
     <div class="rg"><b>Férias</b>${ferias}
       <div class="row"><select id="feName" aria-label="Colaborador de férias">${P.people.map(p => `<option>${esc(p.name.split(' ')[0].toUpperCase())}</option>`).join('')}</select><label class="row" style="gap:4px">de <input type="date" id="feFrom" style="padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--surface)" aria-label="Início das férias"></label><label class="row" style="gap:4px">até <input type="date" id="feTo" style="padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--surface)" aria-label="Fim das férias"></label><button class="chip" type="button" id="feAdd">Adicionar</button></div>
       <span class="muted" style="font-size:12px">Nos dias de férias a célula vira FE (lilás) em todos os períodos, inclusive os da planilha. A pessoa não conta como presente nem como folga, e fica fora das regras de folga casada, quantidade de folgas, equilíbrio e blocos de Natal.</span></div>
-    <div class="rg"><b>Duplas</b>${pairs}<span class="muted" style="font-size:12px">Sábado os dois podem trabalhar juntos. Glauco e Aureliano: liberados.</span></div>
+    <div class="rg"><b>Duplas</b>${pairs}<span class="muted" style="font-size:12px">Lenilton e Wellington podem trabalhar juntos no sábado. Glauco e Aureliano: no sábado pelo menos 1 trabalha (jumpers).</span></div>
     <div class="rg"><b>Espelhamento e regras pontuais</b><label><input type="checkbox" id="r_sup" ${R.supCover ? 'checked' : ''}> Gabriel entra quando Leandro e Paulo não estão atuando</label>${fixed}
       <div class="row"><select id="fxName" aria-label="Colaborador">${P.people.map(p => `<option>${esc(p.name.split(' ')[0].toUpperCase())}</option>`).join('')}</select><input type="text" id="fxDate" placeholder="dd/mm" style="width:64px;padding:5px;border:1px solid var(--line);border-radius:6px;background:var(--surface)" aria-label="Dia"><select id="fxSt" aria-label="Status"><option>PRESENTE</option><option>FOLGA</option><option value="TRABALHA">TRABALHA (PL ou P)</option></select><button class="chip" type="button" id="fxAdd">Adicionar</button></div></div>
-    <div class="rg"><b>Jornadas (cor da célula)</b><label><input type="checkbox" id="r_jor" ${R.jornadaOn ? 'checked' : ''}> Conferir cobertura até 20h</label>${num('estPorDia', 'em plantão estendido (PL amarelo) por dia útil')}<label><input type="checkbox" id="r_fds" ${R.fdsUmAte20 !== false ? 'checked' : ''}> Sábado, domingo e feriado: todos em PN 08–18h e exatamente 1 em PI até 20h</label>
+    <div class="rg"><b>Jornadas (cor da célula)</b><label><input type="checkbox" id="r_jor" ${R.jornadaOn ? 'checked' : ''}> Conferir cobertura até 20h</label>${num('estPorDia', 'em XN (home office até 20h) por dia útil')}${num('hoPorDia', 'em PL verde (home office até 18h) por dia útil')}<label><input type="checkbox" id="r_fds" ${R.fdsUmAte20 !== false ? 'checked' : ''}> Sábado, domingo e feriado: todos em PL laranja (08–18h) e exatamente 1 em XN (até 20h)</label>
       <label for="r_psc">PRESENTE com cor fora da legenda conta como:</label><select id="r_psc"><option value="definir" ${R.presSemCor === 'definir' ? 'selected' : ''}>A definir (marcar)</option><option value="NOR" ${R.presSemCor === 'NOR' ? 'selected' : ''}>Plantão normal 08–18h</option><option value="INT" ${R.presSemCor === 'INT' ? 'selected' : ''}>Integral 08–20h</option></select></div>
     <div class="rg"><b>Equipe e funções</b>${gsel}${removidos}
       <div class="row"><input type="text" id="tmName" placeholder="Nome completo" style="flex:1;min-width:140px;padding:5px;border:1px solid var(--line);border-radius:6px;background:var(--surface)" aria-label="Nome do novo colaborador"><select id="tmGroup" aria-label="Função do novo colaborador">${Object.entries(E.GROUPS).filter(([k]) => k !== 'sup').map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select><button class="chip" type="button" id="tmAdd">Adicionar</button></div>
@@ -1256,9 +1281,9 @@ function personModal(pi) {
       <div class="kpi"><div class="l">Domingos</div><div class="v">${L.dom}</div></div>
       <div class="kpi"><div class="l">Feriados</div><div class="v">${L.fer}</div></div>
       <div class="kpi"><div class="l">Folgas</div><div class="v">${L.folgas}</div></div>${L.ferias ? `<div class="kpi"><div class="l">Férias</div><div class="v">${L.ferias}</div><div class="s">dias neste período</div></div>` : ''}
-      <div class="kpi"><div class="l">Plantão estendido</div><div class="v">${L.EST}</div><div class="s">PL amarelo · 08–20h</div></div>
-      <div class="kpi"><div class="l">Home office</div><div class="v">${L.HO}</div></div>
-      <div class="kpi"><div class="l">Integral / normal</div><div class="v">${L.INT} / ${L.NOR}</div><div class="s">fim de semana e feriado</div></div>
+      <div class="kpi"><div class="l">XN em dia útil</div><div class="v">${L.EST}</div><div class="s">home office até 20h</div></div>
+      <div class="kpi"><div class="l">Home até 18h</div><div class="v">${L.HO}</div></div>
+      <div class="kpi"><div class="l">XN / PL no fim de semana</div><div class="v">${L.INT} / ${L.NOR}</div><div class="s">fim de semana e feriado</div></div>
       <div class="kpi ${si.max > r.rules.maxConsec ? 'bad' : 'good'}"><div class="l">Maior sequência</div><div class="v">${si.max}</div><div class="s">${si.carry ? 'chega com ' + si.carry + ' dia(s) do período anterior' : 'começa descansado'}</div></div>
     </div>
     <div><div class="muted" style="font-size:12.5px;margin-bottom:4px">Dia a dia (${periodLabel(P)})</div><div class="strip">${strip}</div></div>
@@ -1274,7 +1299,7 @@ function dayModal(di) {
     <table class="t"><tr><th>Status</th><th>Quem</th></tr>
     ${k === 'util' ? `<tr><td><span class="sw" style="background:var(--pl)"></span>PL</td><td>${by('PL')}</td></tr>` : `<tr><td><span class="sw" style="background:var(--pre)"></span>Presente (${r.counts[di].PRESENTE} téc.)</td><td>${by('PRESENTE')}</td></tr>`}
     ${(() => { const c = r.jcount[di], nm = l => l.map(pi => esc(E.short(P.people[pi].name))).join(', ') || '<span class="muted">ninguém</span>';
-      const rows = k === 'util' ? [['j-PRES', 'PL', 'Presencial', c.PRES], ['j-HO', 'HO', 'Home office', c.HO], ['j-EST', 'PE', 'Plantão estendido 08–20h', c.EST]] : [['j-INT', 'PI', 'Integral 08–20h', c.INT], ['j-NOR', 'PN', 'Normal 08–18h', c.NOR]].concat(c.RED.length ? [['j-RED', 'PR', 'Reduzido 08–13h (não é mais usado)', c.RED]] : [],c.und.length ? [['j-UND', 'P?', 'Sem cor de jornada', c.und]] : []);
+      const rows = k === 'util' ? [['j-PRES', 'PL', 'Presencial até 18h', c.PRES], ['j-HO', 'PL', 'Home office até 18h', c.HO], ['j-EST', 'XN', 'Home office até 20h', c.EST]] : [['j-INT', 'XN', 'Até 20h', c.INT], ['j-NOR', 'PL', 'Plantão 08–18h', c.NOR]].concat(c.RED.length ? [['j-RED', 'PR', 'Reduzido 08–13h (não é mais usado)', c.RED]] : [],c.und.length ? [['j-UND', 'P?', 'Sem cor de jornada', c.und]] : []);
       return rows.map(([cl, lb, t, l]) => `<tr><td><span class="cell ${cl}" style="display:inline-grid;width:26px;height:20px;margin-right:6px">${lb}</span>${t} (${l.length})</td><td>${nm(l)}</td></tr>`).join(''); })()}
     <tr><td><span class="sw" style="background:var(--j-laranja)"></span>Folga</td><td>${by('FOLGA')}</td></tr>
     ${P.people.some(p => p.st[di] === 'FERIAS') ? `<tr><td><span class="sw cell FERIAS" style="display:inline-block"></span>Férias</td><td>${by('FERIAS')}</td></tr>` : ''}
@@ -1366,8 +1391,8 @@ $('#btnEdit').onclick = () => { state.editing = !state.editing; $('#btnEdit').cl
 $('#btnUndo').onclick = () => { state.edits = {}; store.set('edits', {}); render(); toast('Trocas desfeitas. Escala igual à planilha.'); };
 $('#btnCopy').onclick = async () => {
   const P = per();
-  const tsv = P.people.map(p => p.st.map(s => s || '').join('\t')).join('\n');
-  const html = '<table>' + P.people.map((p, pi) => '<tr>' + p.st.map((s, di) => { const k = xKey(pi, di); return `<td style="background-color:#${k ? XCOL[k] : 'FFFFFF'};color:#${k ? XINK[k] : '000000'};text-align:center">${s || ''}</td>`; }).join('') + '</tr>').join('') + '</table>';
+  const tsv = P.people.map((p, pi) => p.st.map((s, di) => visCode(pi, di)).join('\t')).join('\n');
+  const html = '<table>' + P.people.map((p, pi) => '<tr>' + p.st.map((s, di) => { const k = xKey(pi, di); return `<td style="background-color:#${k ? XCOL[k] : 'FFFFFF'};color:#${k ? XINK[k] : '000000'};text-align:center">${visCode(pi, di)}</td>`; }).join('') + '</tr>').join('') + '</table>';
   try {
     if (window.ClipboardItem && navigator.clipboard.write) await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([tsv], { type: 'text/plain' }) })]);
     else await navigator.clipboard.writeText(tsv); toast('Copiado com as cores. No Sheets, clique na 1ª célula de status (' + E.fmt(P.days[0].date) + ' do 1º colaborador) e cole.'); }
@@ -1384,11 +1409,11 @@ async function exportXlsx() {
   const bd = { top: { style: 'thin', color: { argb: C.line } }, left: { style: 'thin', color: { argb: C.line } }, bottom: { style: 'thin', color: { argb: C.line } }, right: { style: 'thin', color: { argb: C.line } } };
   const mid = { vertical: 'middle', horizontal: 'center', wrapText: true };
   const ws = wb.addWorksheet('ESCALA', { views: [{ state: 'frozen', xSplit: 2, ySplit: 4 }], pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, paperSize: 9 } });
-  ws.columns = [{ width: 36 }, { width: 16 }].concat(P.days.map(() => ({ width: 10.5 })));
+  ws.columns = [{ width: 42 }, { width: 16 }].concat(P.days.map(() => ({ width: 10.5 })));
   ws.mergeCells(1, 1, 1, n + 2); const t = ws.getCell(1, 1);
   t.value = 'ESCALA GPON · ' + periodLabel(P); t.font = { name: 'Calibri', size: 16, bold: true, color: { argb: 'FFFFFFFF' } }; t.fill = fill(C.ink); t.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 }; ws.getRow(1).height = 28;
   ws.mergeCells(2, 1, 2, n + 2); const lg = ws.getCell(2, 1);
-  lg.value = 'PL = plantão em dia útil   ·   PRESENTE = trabalha em sábado, domingo ou feriado   ·   FOLGA = folga'; lg.font = { size: 10, italic: true, color: { argb: C.sub } }; lg.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+  lg.value = ''; ws.getRow(2).height = 6; lg.font = { size: 10, italic: true, color: { argb: C.sub } }; lg.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
   ['COLABORADORES', 'FUNÇÃO'].forEach((h, i) => { ws.mergeCells(3, i + 1, 4, i + 1); const c = ws.getCell(3, i + 1); c.value = h; c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = fill(C.ink); c.alignment = { vertical: 'middle', horizontal: i ? 'center' : 'left', indent: i ? 0 : 1 }; c.border = bd; });
   P.days.forEach((d, di) => {
     const k = r.kind(d.date), col = di + 3, bg = k === 'fer' ? C.fer : k !== 'util' ? C.wk : 'FFFFFFFF';
@@ -1399,19 +1424,18 @@ async function exportXlsx() {
   ws.getRow(3).height = 26;
   const order = { atend: 0, monit: 1, plan: 2, novato: 3, sup: 4 };
   P.people.map((p, pi) => pi).sort((a, b) => order[r.groupsOf[a]] - order[r.groupsOf[b]] || a - b).forEach(pi => {
-    const p = P.people[pi], row = ws.addRow([p.name.replace(/^Sup\s+/i, '').trim().toUpperCase(), E.GROUPS[r.groupsOf[pi]].toUpperCase()].concat(p.st.map(s => s === 'FERIAS' ? 'FÉRIAS' : s || '')));
+    const p = P.people[pi], row = ws.addRow([p.name.replace(/^Sup\s+/i, '').trim().toUpperCase(), E.GROUPS[r.groupsOf[pi]].toUpperCase()].concat(p.st.map((s, di) => visCode(pi, di))));
     const JNOTE = { PRES: 'Presencial · horário normal', HO: 'Home office · horário normal', EST: 'Plantão estendido · 08h às 20h', INT: 'Plantão integral · 08h às 20h', NOR: 'Plantão normal · 08h às 18h', RED: 'Plantão reduzido · 08h às 13h', UND: 'Presente · jornada a definir (cor fora da legenda)' };
     row.height = 20;
     row.eachCell({ includeEmpty: true }, (c, col) => {
       c.border = bd;
       if (col <= 2) { c.font = { bold: col === 1, size: 10 }; c.alignment = { vertical: 'middle', horizontal: col === 1 ? 'left' : 'center', indent: col === 1 ? 1 : 0 }; return; }
       const di = col - 3, k = xKey(pi, di); c.alignment = mid;
-      if (k) { c.fill = fill('FF' + XCOL[k]); c.font = { bold: k !== 'PRES' && k !== 'SUP', size: 9, color: { argb: 'FF' + XINK[k] } }; }
+      if (k) { c.fill = fill('FF' + XCOL[k]); c.font = { bold: k !== 'FOLGA' && k !== 'FERIAS' && k !== 'SUP', size: 9, color: { argb: 'FF' + XINK[k] } }; }
       if (k === 'UND') c.border = { top: { style: 'dashed', color: { argb: 'FF7F7F7F' } }, left: { style: 'dashed', color: { argb: 'FF7F7F7F' } }, bottom: { style: 'dashed', color: { argb: 'FF7F7F7F' } }, right: { style: 'dashed', color: { argb: 'FF7F7F7F' } } };
-      if (JNOTE[k] && k !== 'PRES') c.note = { texts: [{ text: JNOTE[k] }], margins: { insetmode: 'auto' } };
     });
   });
-  [['TÉCNICOS TRABALHANDO', di => r.counts[di].PRESENTE + r.counts[di].PL], ['ATÉ 20H (PLANTÃO ESTENDIDO / INTEGRAL)', di => r.kind(P.days[di].date) === 'util' ? r.jcount[di].EST.length : r.jcount[di].INT.length], ['HOME OFFICE', di => r.kind(P.days[di].date) === 'util' ? r.jcount[di].HO.length : 0], ['TÉCNICOS DE FOLGA', di => r.counts[di].FOLGA]].forEach(([lab, f]) => {
+  [['TÉCNICOS TRABALHANDO', di => r.counts[di].PRESENTE + r.counts[di].PL], ['ATÉ 20H (XN)', di => r.kind(P.days[di].date) === 'util' ? r.jcount[di].EST.length : r.jcount[di].INT.length], ['HOME ATÉ 18H', di => r.kind(P.days[di].date) === 'util' ? r.jcount[di].HO.length : 0], ['DE FOLGA', di => r.counts[di].FOLGA]].forEach(([lab, f]) => {
     const row = ws.addRow([lab, ''].concat(P.days.map((d, di) => f(di)))); row.height = 20;
     row.eachCell({ includeEmpty: true }, (c, col) => { c.border = bd; c.fill = fill(C.wk); c.font = { bold: true, size: 10 }; c.alignment = col === 1 ? { vertical: 'middle', horizontal: 'left', indent: 1 } : mid; });
   });
@@ -1419,10 +1443,10 @@ async function exportXlsx() {
   const lh = ws.addRow(['LEGENDA', 'COR', 'APLICAÇÃO', '', '', '', 'HORÁRIO / TIPO DE JORNADA']);
   ws.mergeCells(lh.number, 3, lh.number, 6); ws.mergeCells(lh.number, 7, lh.number, 14);
   lh.eachCell(c => { c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = fill(C.ink); c.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 }; });
-  [['PL', 'PRES', 'Segunda a sexta', 'Horário normal (presencial)'], ['PL', 'HO', 'Segunda a sexta', 'Horário normal (home office)'], ['PL', 'EST', 'Segunda a sexta', 'Plantão estendido (08h às 20h)'],
-   ['PRESENTE', 'INT', 'Fim de semana / feriado', 'Plantão integral (08h às 20h)'], ['PRESENTE', 'NOR', 'Fim de semana / feriado', 'Plantão normal (08h às 18h)'], ['FOLGA', 'FOLGA', 'Qualquer dia', 'Folga / descanso'], ['FÉRIAS', 'FERIAS', 'Qualquer dia', 'Férias']].forEach(([sg, k, ap, hz]) => {
+  [['PL', 'PRES', 'Segunda a sexta', 'Presencial até 18h'], ['PL', 'HO', 'Segunda a sexta', 'Home office até 18h'], ['XN', 'EST', 'Qualquer dia', 'Até 20h (dia útil: home office · fim de semana/feriado: plantão)'],
+   ['PL', 'NOR', 'Sábado, domingo e feriado', 'Plantão 08h às 18h'], ['FO', 'FOLGA', 'Qualquer dia', 'Folga'], ['FE', 'FERIAS', 'Qualquer dia', 'Férias']].forEach(([sg, k, ap, hz]) => {
     const lr = ws.addRow([sg, '', ap, '', '', '', hz]); ws.mergeCells(lr.number, 3, lr.number, 6); ws.mergeCells(lr.number, 7, lr.number, 14);
-    lr.getCell(1).font = { bold: true }; lr.getCell(2).fill = fill('FF' + XCOL[k]); lr.getCell(2).value = { PRES: 'Azul', HO: 'Verde', EST: 'Amarelo', INT: 'Amarelo', NOR: 'Laranja', FOLGA: 'Laranja', FERIAS: 'Lilás' }[k];
+    lr.getCell(1).font = { bold: true }; lr.getCell(2).fill = fill('FF' + XCOL[k]); lr.getCell(2).value = { PRES: 'Azul', HO: 'Verde', EST: 'Vermelho', INT: 'Vermelho', NOR: 'Laranja', FOLGA: 'Branco', FERIAS: 'Cinza' }[k];
     lr.getCell(2).font = { bold: true, color: { argb: 'FF' + XINK[k] } }; lr.getCell(2).alignment = mid;
     [1, 2, 3, 7].forEach(ci => { lr.getCell(ci).border = bd; if (ci !== 2) lr.getCell(ci).alignment = { vertical: 'middle', horizontal: 'left', indent: 1 }; });
   });
@@ -1431,7 +1455,7 @@ async function exportXlsx() {
   const ws2 = wb.addWorksheet('RESUMO', { pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, paperSize: 9 } });
   ws2.columns = [{ width: 20 }, { width: 44 }, { width: 44 }, { width: 30 }, { width: 30 }, { width: 30 }];
   ws2.mergeCells('A1:F1'); const h1 = ws2.getCell('A1'); h1.value = 'FINS DE SEMANA E FERIADOS · ' + periodLabel(P); h1.font = { size: 14, bold: true, color: { argb: 'FFFFFFFF' } }; h1.fill = fill(C.ink); h1.alignment = { vertical: 'middle', indent: 1 }; ws2.getRow(1).height = 26;
-  const hdr = ws2.addRow(['Dia', 'Quem trabalha', 'Atendimento / Monitoramento / Planilhas', 'Até 20h (plantão integral)', 'Folga Sáb + Dom', 'Folga Dom + Seg']);
+  const hdr = ws2.addRow(['Dia', 'Quem trabalha', 'Atendimento / Monitoramento / Planilhas', 'Até 20h (XN)', 'Folga Sáb + Dom', 'Folga Dom + Seg']);
   hdr.eachCell(c => { c.font = { bold: true }; c.fill = fill(C.wk); c.border = bd; c.alignment = mid; });
   const rows = []; r.weekends.forEach(w => rows.push({ date: w.sat, w })); P.days.forEach((d, di) => { if (d.hol) rows.push({ date: d.date, hol: di }); });
   rows.sort((a, b) => a.date < b.date ? -1 : 1);
@@ -1452,13 +1476,13 @@ async function exportXlsx() {
   const ws3 = wb.addWorksheet('PLANTÕES', { pageSetup: { orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0, paperSize: 9 } });
   ws3.columns = [{ width: 18 }, { width: 44 }, { width: 40 }];
   ws3.mergeCells('A1:C1'); const h3 = ws3.getCell('A1'); h3.value = 'PLANTÕES ATÉ 20H E HOME OFFICE · ' + periodLabel(P); h3.font = { size: 14, bold: true, color: { argb: 'FFFFFFFF' } }; h3.fill = fill(C.ink); h3.alignment = { vertical: 'middle', indent: 1 }; ws3.getRow(1).height = 26;
-  const hh = ws3.addRow(['Dia', 'Até 20h (estendido / integral)', 'Home office']); hh.eachCell(c => { c.font = { bold: true }; c.fill = fill(C.wk); c.border = bd; c.alignment = mid; });
+  const hh = ws3.addRow(['Dia', 'Até 20h (XN)', 'Home até 18h']); hh.eachCell(c => { c.font = { bold: true }; c.fill = fill(C.wk); c.border = bd; c.alignment = mid; });
   P.days.forEach((d, di) => { const k = r.kind(d.date), c = r.jcount[di]; const row = ws3.addRow([E.fmtW(d.date) + (k === 'fer' ? ' (feriado)' : ''), names(k === 'util' ? c.EST : c.INT) + (k !== 'util' && c.und.length ? ' (+' + c.und.length + ' a definir)' : ''), k === 'util' ? names(c.HO) : '—']);
     row.eachCell({ includeEmpty: true }, (cc, ci) => { cc.border = bd; cc.alignment = { vertical: 'middle', wrapText: true, indent: 1 }; cc.font = { size: 10, bold: ci === 1 }; });
-    row.getCell(2).fill = fill('FF' + XCOL.EST); row.getCell(3).fill = fill('FF' + XCOL.HO); if (k !== 'util') row.getCell(1).fill = fill(k === 'fer' ? C.fer : C.wk); });
+    if (k !== 'util') row.getCell(1).fill = fill(k === 'fer' ? C.fer : C.wk); });
   ws3.addRow([]);
-  const jh = ws3.addRow(['Colaborador', 'Plantões estendidos (dia útil)', 'Home office · Integral · Normal']); jh.eachCell(c => { c.font = { bold: true }; c.fill = fill(C.wk); c.border = bd; c.alignment = mid; });
-  P.people.forEach((p, pi) => { const L = r.load[pi]; const row = ws3.addRow([E.short(p.name), L.EST, L.HO + ' HO · ' + L.INT + ' integral · ' + L.NOR + ' normal']); row.eachCell(cc => { cc.border = bd; cc.font = { size: 10 }; cc.alignment = { vertical: 'middle', indent: 1 }; }); });
+  const jh = ws3.addRow(['Colaborador', 'XN em dia útil', 'Home 18h · XN fim de semana · PL plantão']); jh.eachCell(c => { c.font = { bold: true }; c.fill = fill(C.wk); c.border = bd; c.alignment = mid; });
+  P.people.forEach((p, pi) => { const L = r.load[pi]; const row = ws3.addRow([E.short(p.name), L.EST, L.HO + ' home · ' + L.INT + ' XN · ' + L.NOR + ' PL']); row.eachCell(cc => { cc.border = bd; cc.font = { size: 10 }; cc.alignment = { vertical: 'middle', indent: 1 }; }); });
   const buf = await wb.xlsx.writeBuffer();
   const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
   const nm = 'Escala_GPON_' + E.fmt(P.days[0].date).replace('/', '-') + '_a_' + E.fmt(P.days[n - 1].date).replace('/', '-') + '.xlsx';
@@ -1488,12 +1512,13 @@ $('#rulesForm').addEventListener('change', e => {
   if (t.dataset.r) R[t.dataset.r] = Math.max(0, parseInt(t.value || '0', 10));
   if (t.dataset.pair) { const pr = R.pairs[+t.dataset.pair]; if (t.dataset.pnf) pr.nuncaFolga = t.checked; else if (t.dataset.pfo) pr.folgaOk = Object.assign({}, pr.folgaOk, { [t.dataset.pfo]: t.checked }); else pr.umSo = Object.assign({}, pr.umSo, { [t.dataset.pd]: t.checked }); }
   if (t.id === 'r_fds') R.fdsUmAte20 = t.checked;
+  if (t.id === 'r_apoio') R.monitApoio = Object.assign({}, E.DEFAULT_RULES.monitApoio, R.monitApoio, { on: t.checked });
   if (t.id === 'r_sup') R.supCover = t.checked;
   if (t.id === 'r_jor') R.jornadaOn = t.checked;
   if (t.id === 'r_psc') R.presSemCor = t.value;
   if (t.id === 'r_fu') R.folgaUtilRegra = t.checked;
   if (t.dataset.g) { const p = per().people[+t.dataset.g]; R.groups = Object.assign({}, R.groups, { [E.norm(p.name)]: t.value }); }
-  if (t.dataset.r || t.dataset.pair || t.id === 'r_fds' || t.id === 'r_sup' || t.id === 'r_jor' || t.id === 'r_psc' || t.id === 'r_fu' || t.dataset.g) saveRules();
+  if (t.dataset.r || t.dataset.pair || t.id === 'r_fds' || t.id === 'r_apoio' || t.id === 'r_sup' || t.id === 'r_jor' || t.id === 'r_psc' || t.id === 'r_fu' || t.dataset.g) saveRules();
 });
 $('#rulesForm').addEventListener('click', e => {
   const t = e.target;
@@ -1542,6 +1567,16 @@ function colorFamily(hex) {
   if (!hex) return null; const [r, g, b] = [0, 2, 4].map(i => parseInt(hex.substr(i, 2), 16) / 255); let [h, l, s] = rgb2hls(r, g, b); h *= 360;
   if (s < .18 || l > .94 || l < .08) return 'cinza'; if (h < 12 || h >= 340) return 'vermelho'; if (h < 38) return 'laranja'; if (h < 68) return 'amarelo'; if (h < 170) return 'verde'; if (h < 265) return 'azul'; return 'outra';
 }
+// formato novo da planilha: PL (azul presencial · verde home · laranja plantão), XN (até 20h), FO (folga), FE (férias)
+function lerCelula(txt, fam, date, hol) {
+  const t = String(txt || '').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), fds = E.dow(date) % 6 === 0 || hol;
+  if (!t) return [null, null];
+  if (t === 'FO' || t === 'FOLGA' || t === 'F') return ['FOLGA', null];
+  if (t === 'FE' || t === 'FERIAS') return ['FERIAS', null];
+  if (t === 'XN') return fds ? ['PRESENTE', 'INT'] : ['PL', 'EST'];
+  if (t === 'PL' && (fds || fam === 'laranja')) return ['PRESENTE', 'NOR'];
+  return [t, jornadaOf(t, fam)];
+}
 const jornadaOf = (st, fam) => st === 'PL' ? ({ azul: 'PRES', verde: 'HO', amarelo: 'EST' }[fam] || null) : st === 'PRESENTE' ? ({ amarelo: 'INT', verde: 'RED' }[fam] || null) : null;
 function buildPeriod(grid, title, sn) {
   // grid: array of rows; each cell {v, hex}
@@ -1563,7 +1598,8 @@ function buildPeriod(grid, title, sn) {
     const row = grid[ri] || [], nm = row[hc] && row[hc].v; if (!nm || !String(nm).trim()) continue;
     const st = days.map((d, i) => { const c = row[hc + 3 + i]; return c && c.v ? String(c.v).trim().toUpperCase() : null; });
     const cor = days.map((d, i) => { const c = row[hc + 3 + i]; return colorFamily(c && c.hex); });
-    people.push({ id: row[hc + 1] && row[hc + 1].v ? String(row[hc + 1].v) : '', name: String(nm).trim(), role: row[hc + 2] && row[hc + 2].v ? String(row[hc + 2].v) : 'GPON', st, cor, jr: st.map((s, i) => jornadaOf(s, cor[i])) });
+    const lc = days.map((d, i) => { const c = row[hc + 3 + i]; return lerCelula(c && c.v, cor[i], d.date, d.hol); });
+    people.push({ id: row[hc + 1] && row[hc + 1].v ? String(row[hc + 1].v) : '', name: String(nm).trim(), role: row[hc + 2] && row[hc + 2].v ? String(row[hc + 2].v) : 'GPON', cor, st: lc.map(x => x[0]), jr: lc.map(x => x[1]) });
   }
   return days.length && people.length ? { title: title || sn, days, people } : null;
 }
@@ -1618,15 +1654,15 @@ function rulesText(R) {
 - Supervisor (back-up de Planilhas): ${byG('sup')}
 
 CÓDIGOS DA ESCALA (a cor de fundo da célula na planilha define a jornada):
-- Dias úteis: PL = presencial, horário normal (azul); HO = home office, horário normal (verde); PE = plantão estendido 08h às 20h (amarelo).
-- Sábado, domingo e feriado: PI = plantão integral 08h às 20h (amarelo); PN = plantão normal 08h às 18h (laranja)${R.presSemCor === 'definir' ? '; P? = presente com cor fora da legenda (jornada a definir)' : ''}. O plantão reduzido 08h–13h NÃO é mais usado.
-- F = folga (laranja), qualquer dia. "Trabalhando" = qualquer código diferente de F. Na planilha, PL, HO e PE aparecem como "PL"; PI e PN como "PRESENTE".
+- Dias úteis: PL = presencial até 18h (PL azul); HO = home office até 18h (PL verde); PE = home office até 20h (XN vermelho).
+- Sábado, domingo e feriado: PN = plantão 08h às 18h (PL laranja); PI = plantão até 20h (XN vermelho)${R.presSemCor === 'definir' ? '; P? = presente com cor fora da legenda (jornada a definir)' : ''}.
+- F = folga (FO) e FE = férias, qualquer dia. "Trabalhando" = qualquer código diferente de F e FE. Na planilha aparecem só PL, XN, FO e FE (a cor diferencia o PL azul, verde e laranja). Nas ferramentas use PL, HO, PE, PI, PN ou FOLGA.
 
 REGRAS:
 1. Sábados: exatamente ${R.satQty} técnicos PRESENTE (supervisor não conta).
-2. Domingos: exatamente ${R.sunAtend + R.sunMonit} técnicos: ${R.sunAtend} do Atendimento e ${R.sunMonit} do Monitoramento. Planilhas e novato não entram; Gabriel cobre Planilhas.
-3. Feriados: exatamente ${R.holAtend} do Atendimento, ${R.holMonit} do Monitoramento e ${R.holPlan} de Planilhas (${R.holAtend + R.holMonit + R.holPlan} técnicos), intercalando Leandro e Paulo Enoque a cada feriado.
-4. Duplas: ${R.pairs.map(p => p.a + ' e ' + p.b + ' nunca folgam juntos (todo dia pelo menos 1 dos dois trabalha)' + (Object.keys(p.folgaOk || {}).some(k => p.folgaOk[k]) ? ', exceto em ' + Object.keys(p.folgaOk).filter(k => p.folgaOk[k]).map(k => dl[k]).join('/') + ' (podem folgar juntos; Gabriel cobre Planilhas)' : '') + (Object.keys(p.umSo || {}).some(k => p.umSo[k]) ? '; em ' + Object.keys(p.umSo).filter(k => p.umSo[k]).map(k => dl[k]).join('/') + ' trabalha exatamente 1 dos dois' : '')).join('; ')}. Aos sábados os dois podem trabalhar juntos. Glauco e Aureliano podem trabalhar juntos.
+2. Domingos: exatamente ${R.sunAtend + R.sunMonit} técnicos: ${R.sunAtend} do Atendimento e ${R.sunMonit} do Monitoramento. Paulo (Planilhas) e novato não entram; Gabriel cobre Planilhas.${(R.monitApoio || {}).on ? ' Leandro pode ser o ' + R.sunMonit + ' do Monitoramento no domingo e no feriado (aí Lenilton e Wellington folgam). No sábado, se o Leandro trabalha, Lenilton ou Wellington também trabalha para ajudá-lo.' : ''}
+3. Feriados: exatamente ${R.holAtend} do Atendimento e ${R.holMonit} do Monitoramento${R.holPlan ? ' e ' + R.holPlan + ' de Planilhas' : ''} (${R.holAtend + R.holMonit + R.holPlan} técnicos).
+4. Duplas: ${R.pairs.map(p => { const dias = o => Object.keys(o || {}).filter(x => o[x]).map(x => dl[x]); const tudo = ['sab', 'dom', 'fer', 'util'].filter(x => !(p.folgaOk || {})[x]).map(x => dl[x]); const fo = p.nuncaFolga !== false ? 'nunca os dois de folga em ' + tudo.join('/') : ''; const um = dias(p.umSo).length ? 'nunca trabalham juntos em ' + dias(p.umSo).join('/') : ''; return p.a + ' e ' + p.b + ': ' + [fo, um].filter(Boolean).join('; ') + (p.motivo ? ' (' + p.motivo + ')' : ''); }).join('. ')}.
 5. Espelhamento: ${R.supCover ? 'sempre que Leandro e Paulo Enoque não estiverem atuando, Gabriel (supervisor) precisa estar trabalhando no lugar deles.' : 'desligado.'}
 6. Fadiga: máximo absoluto de ${R.maxConsec} dias seguidos trabalhando (conta a sequência que vem do período anterior). Ao bater o limite, folga obrigatória.
 7. Por fim de semana: exatamente ${R.folgaSabDom} folgas casadas 100% (técnico de FOLGA sábado e domingo) e exatamente ${R.folgaDomSeg} folga casada estendida (FOLGA domingo e segunda) — não mais, para não esvaziar a segunda.
@@ -1635,7 +1671,7 @@ REGRAS:
 8. Cada colaborador precisa de pelo menos ${R.casadaMin} folga casada no período e no máximo ${R.casada100Max} folgas Sáb+Dom.
 9. Regras pontuais: ${R.fixed.map(f => f.name + ' ' + f.status + ' em ' + E.fmt(f.date)).join('; ') || 'nenhuma'}.
 9b. Férias (FE na escala; a pessoa não trabalha nem folga, e esses dias não podem ser trocados): ${(R.ferias || []).map(f => f.name + ' de ' + E.fmt(f.from) + ' a ' + E.fmt(f.to)).join('; ') || 'ninguém'}.
-10. Jornadas: ${R.jornadaOn ? 'em todo dia útil exatamente ' + R.estPorDia + ' técnicos em plantão estendido (PE, 08–20h); em todo sábado, domingo e feriado (inclusive Natal e Ano Novo) todos em PN (08–18h) e EXATAMENTE 1 em plantão integral (PI, 08–20h). Distribua PE, PI e home office de forma justa entre os técnicos, e evite PE logo antes de um fim de semana trabalhado.' : 'cobertura até 20h não está sendo conferida.'} Ao sugerir trocas, diga sempre o código da jornada (PL, HO, PE, PI, PN ou FOLGA).`;
+10. Jornadas: ${R.jornadaOn ? 'em todo dia útil exatamente ' + R.estPorDia + ' em PE (XN, home office até 20h) e exatamente ' + R.hoPorDia + ' em HO (PL verde, home office até 18h); os demais em PL (presencial até 18h). Em todo sábado, domingo e feriado (inclusive Natal e Ano Novo) todos em PN (PL laranja, 08–18h) e EXATAMENTE 1 em PI (XN, até 20h). Distribua PE, PI e HO de forma justa entre os técnicos.' : 'cobertura até 20h não está sendo conferida.'} Ao sugerir trocas, use os códigos PL, HO, PE, PI, PN ou FOLGA (XN também é aceito: vale como PE em dia útil e PI no fim de semana).`;
 }
 function buildPrompt(q, withTools) {
   const P = per(), r = state.res, R = r.rules;
@@ -1647,11 +1683,11 @@ function buildPrompt(q, withTools) {
 ${rulesText(R)}
 
 CHECKLIST OBRIGATÓRIO (confira item por item antes de responder; não pule nenhum):
-1. Cada troca respeita o tipo do dia: dia útil só PL (azul presencial, verde home office, amarelo estendido 08–20h) ou FOLGA. Sábado, domingo e feriado: TODOS os presentes em PRESENTE laranja (normal 08–18h, jornada NOR) e EXATAMENTE 1 técnico em PRESENTE amarelo (integral 08–20h, jornada INT) por dia; nunca use reduzido (RED) nesses dias.
+1. Cada troca respeita o tipo do dia: dia útil só PL, HO, PE ou FOLGA, com exatamente ${R.estPorDia} PE e ${R.hoPorDia} HO por dia. Sábado, domingo e feriado: só PN, PI ou FOLGA, com EXATAMENTE 1 PI por dia.
 2. Quantidade de presentes e composição (atendimento, monitoramento, planilhas) em cada sábado, domingo e feriado, exceto nos dias dos blocos de Natal e Ano Novo.
 3. Folgas casadas (Sáb+Dom e Dom+Seg) por fim de semana e por pessoa, e ninguém com folga em dia útil fora das exceções.
 4. Dias seguidos: limite de ${R.maxConsec}, contando o que cada um traz do período anterior.
-5. Duplas: Lenilton x Wellington nunca de folga juntos e, em domingo e feriado, exatamente 1 dos dois trabalha. Leandro x Paulo nunca de folga juntos, exceto no domingo (Planilhas não entra no domingo; Gabriel cobre), e no feriado exatamente 1 dos dois trabalha.
+5. Duplas e apoio: Lenilton x Wellington nunca juntos no domingo/feriado (no sábado podem); Glauco x Aureliano nunca os dois de folga no sábado; Leandro no sábado só com Lenilton ou Wellington junto.
 6. Blocos fixos e regras pontuais: nunca mexa neles.
 7. Depois de montar a proposta, rode testar_trocas com o CONJUNTO FINAL inteiro e só apresente se não surgir nenhum erro novo. Se sobrar erro, diga qual, por que não dá para resolver e qual regra teria de ceder.
 Na resposta, mostre a tabela das trocas (colaborador, dia, de → para, jornada/cor) e o resultado da auditoria antes x depois.
@@ -1778,7 +1814,8 @@ function resolveSwaps(trocas) {
     const m = String(t.dia || '').match(/(\d{1,2})\/(\d{1,2})/);
     const di = m ? P.days.findIndex(d => d.date.slice(5) === m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0')) : -1;
     const stt = String(t.status || '').toUpperCase().trim();
-    const MAP = { PL: ['PL', 'PRES'], HO: ['PL', 'HO'], PE: ['PL', 'EST'], PI: ['PRESENTE', 'INT'], PN: ['PRESENTE', 'NOR'], PRESENTE: ['PRESENTE', 'NOR'], FOLGA: ['FOLGA', null], F: ['FOLGA', null] };
+    const MAP = { PL: ['PL', 'PRES'], HO: ['PL', 'HO'], PE: ['PL', 'EST'], PI: ['PRESENTE', 'INT'], PN: ['PRESENTE', 'NOR'], PRESENTE: ['PRESENTE', 'NOR'], FOLGA: ['FOLGA', null], F: ['FOLGA', null], FO: ['FOLGA', null] };
+    if (stt === 'XN' && di >= 0) MAP.XN = state.res.kind(P.days[di].date) === 'util' ? ['PL', 'EST'] : ['PRESENTE', 'INT'];
     if (pi < 0) erros.push('colaborador não encontrado: ' + t.colaborador);
     else if (di < 0) erros.push('dia fora do período: ' + t.dia);
     else if (!MAP[stt]) erros.push('código inválido: ' + t.status + ' (use PL, HO, PE, PI, PN ou FOLGA; o reduzido PR não é mais usado)');
@@ -1786,7 +1823,7 @@ function resolveSwaps(trocas) {
     else { const k = state.res.kind(P.days[di].date), [st, jr] = MAP[stt];
       if (k === 'util' && st === 'PRESENTE') erros.push(t.dia + ' é dia útil: use PL, HO, PE ou FOLGA');
       else if (k !== 'util' && st === 'PL') erros.push(t.dia + ' é fim de semana/feriado: use PI, PN, PR ou FOLGA');
-      else out.push({ pi, di, st, jr, code: stt === 'PRESENTE' ? 'PN' : stt === 'F' ? 'FOLGA' : stt }); }
+      else out.push({ pi, di, st, jr, code: stt === 'PRESENTE' ? 'PN' : stt === 'F' || stt === 'FO' ? 'FOLGA' : stt === 'XN' ? (jr === 'EST' ? 'PE' : 'PI') : stt }); }
   });
   return { out, erros };
 }
@@ -1809,7 +1846,7 @@ function summarize(res) {
 }
 const TOOLS = [
   { name: 'testar_trocas', description: 'Aplica um conjunto de trocas numa cópia da escala atual e devolve a auditoria completa (erros, alertas, contagens de sábados e composição dos domingos). Não muda a escala do Gabriel.',
-    inputSchema: { type: 'object', properties: { trocas: { type: 'array', items: { type: 'object', properties: { colaborador: { type: 'string', description: 'nome ou primeiro nome, ex.: Jorge' }, dia: { type: 'string', description: 'dd/mm' }, status: { type: 'string', enum: ['PL', 'HO', 'PE', 'PI', 'PN', 'FOLGA'], description: 'PL presencial, HO home office, PE plantão estendido 08-20h (dias úteis); PI integral 08-20h, PN normal 08-18h (fim de semana/feriado); FOLGA' } }, required: ['colaborador', 'dia', 'status'] } } }, required: ['trocas'] },
+    inputSchema: { type: 'object', properties: { trocas: { type: 'array', items: { type: 'object', properties: { colaborador: { type: 'string', description: 'nome ou primeiro nome, ex.: Jorge' }, dia: { type: 'string', description: 'dd/mm' }, status: { type: 'string', enum: ['PL', 'HO', 'PE', 'PI', 'PN', 'XN', 'FOLGA'], description: 'Dia útil: PL presencial até 18h, HO home até 18h, PE home até 20h (XN). Sáb/dom/feriado: PN plantão 08-18h, PI até 20h (XN). XN vale como PE ou PI conforme o dia. FOLGA' } }, required: ['colaborador', 'dia', 'status'] } } }, required: ['trocas'] },
     execute(input) {
       const { out, erros } = resolveSwaps(input.trocas);
       if (erros.length) throw new Error(erros.join('; '));
@@ -1818,7 +1855,7 @@ const TOOLS = [
       return res;
     } },
   { name: 'propor_trocas', description: 'Registra o conjunto final de trocas recomendado, para o Gabriel aplicar na grade com um clique. Chame uma vez, no fim, com o melhor conjunto já testado.',
-    inputSchema: { type: 'object', properties: { resumo: { type: 'string', description: 'uma frase com o resultado, ex.: zera os 12 erros' }, trocas: { type: 'array', items: { type: 'object', properties: { colaborador: { type: 'string' }, dia: { type: 'string' }, status: { type: 'string', enum: ['PL', 'HO', 'PE', 'PI', 'PN', 'FOLGA'] }, motivo: { type: 'string' } }, required: ['colaborador', 'dia', 'status'] } } }, required: ['trocas'] },
+    inputSchema: { type: 'object', properties: { resumo: { type: 'string', description: 'uma frase com o resultado, ex.: zera os 12 erros' }, trocas: { type: 'array', items: { type: 'object', properties: { colaborador: { type: 'string' }, dia: { type: 'string' }, status: { type: 'string', enum: ['PL', 'HO', 'PE', 'PI', 'PN', 'XN', 'FOLGA'] }, motivo: { type: 'string' } }, required: ['colaborador', 'dia', 'status'] } } }, required: ['trocas'] },
     execute(input) {
       const { out, erros } = resolveSwaps(input.trocas);
       if (erros.length) throw new Error(erros.join('; '));
@@ -1833,7 +1870,7 @@ function renderProposal() {
   if (!pr || pr.p !== state.p) { box.innerHTML = ''; return; }
   const P = per();
   box.innerHTML = `<div class="note" style="display:grid;gap:8px"><b>Proposta da IA: ${pr.swaps.length} troca(s) · ${pr.erros} erro(s) depois${pr.resumo ? ' · ' + esc(pr.resumo) : ''}</b>
-    <div class="tbox"><table class="t"><tr><th>Quem</th><th>Dia</th><th>De → para</th></tr>${pr.swaps.map(s => `<tr><td>${esc(E.short(P.people[s.pi].name))}</td><td>${E.fmtW(P.days[s.di].date)}</td><td class="num">${cellCode(s.pi, s.di)} → ${s.code === 'FOLGA' ? 'F' : s.code}</td></tr>`).join('')}</table></div>
+    <div class="tbox"><table class="t"><tr><th>Quem</th><th>Dia</th><th>De → para</th></tr>${pr.swaps.map(s => `<tr><td>${esc(E.short(P.people[s.pi].name))}</td><td>${E.fmtW(P.days[s.di].date)}</td><td>${codeLabel(cellCode(s.pi, s.di))} → ${codeLabel(s.code)}</td></tr>`).join('')}</table></div>
     <div class="row"><button class="btn primary" type="button" id="prApply">Aplicar na grade (simulação)</button><button class="btn" type="button" id="prDrop">Descartar</button></div></div>`;
   $('#prApply').onclick = () => {
     pr.swaps.forEach(s => { const p = state.base[state.p].people[s.pi], d = state.base[state.p].days[s.di], k = editKey(state.p, p, d); const v = s.st === 'FOLGA' ? 'FOLGA' : s.st + ':' + s.jr, o = p.st[s.di] === 'FOLGA' ? 'FOLGA' : p.st[s.di] + ':' + ((p.jr || [])[s.di] || (p.st[s.di] === 'PL' ? 'PRES' : '')); if (v === o) delete state.edits[k]; else state.edits[k] = v; });
