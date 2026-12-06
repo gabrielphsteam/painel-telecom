@@ -402,6 +402,8 @@ footer{color:var(--muted);font-size:12px;text-align:center}
     estPorDia: 2, hoPorDia: 1, intMin: 1, fdsUmAte20: true, presSemCor: 'NOR', jornadaOn: true, folgaUtilRegra: false,
     fixed: [{ name: 'LEANDRO', date: '2026-11-14', status: 'PRESENTE' }],
     ferias: [{ name: 'TAYNA', from: '2026-11-30', to: '2026-12-29' }],
+    // dias em que todos trabalham normalmente (PL presencial, sem folga): a escala 5x2 só começa depois
+    diasNormais: [{ from: '2026-12-14', to: '2026-12-16' }],
     folgaLivre: ['12-24', '12-31'],
     blocos: [
       // 2026: inverte 2025 (Natal 2025: Glauco, Lenilton, Tayna, Fernando; Ano Novo 2025: Aureliano, Jorge, Wellington, Elias).
@@ -490,6 +492,7 @@ footer{color:var(--muted);font-size:12px;text-align:center}
     const days = per.days, people = per.people;
     rules.blocos = blocosPara(rules, days);
     const dayIdx = {}; days.forEach((d, i) => dayIdx[d.date] = i);
+    const normais = new Set(); (rules.diasNormais || []).forEach(f => days.forEach(d => { if (f && d.date >= f.from && d.date <= f.to && dow(d.date) % 6 !== 0) normais.add(d.date); }));
     const livreSet = new Set(); (rules.blocos || []).forEach(b => { if (b.livre) b.dates.forEach(x => livreSet.add(x)); }); const livre = x => livreSet.has(x);
     const hol = new Set(days.filter(d => d.hol).map(d => d.date));
     const kind = iso => hol.has(iso) ? 'fer' : dow(iso) === 6 ? 'sab' : dow(iso) === 0 ? 'dom' : 'util';
@@ -697,6 +700,16 @@ footer{color:var(--muted);font-size:12px;text-align:center}
       });
     }
 
+    // Dias de trabalho normal: todos os técnicos trabalham (férias à parte)
+    days.forEach((d, di) => {
+      if (!normais.has(d.date) || hol.has(d.date)) return;
+      const f = people.map((p, pi) => grp(p) !== 'sup' && st(pi, di) === 'FOLGA' ? pi : -1).filter(x => x >= 0);
+      if (f.length)
+        add({ rule: 'normais', sev: 'erro', over: f.length, title: fmtW(d.date) + ': ' + f.length + ' de folga em dia de trabalho normal',
+          detail: 'Em ' + fmtW(d.date) + ' todos trabalham normalmente (a escala 5x2 só começa depois). Estão de folga: ' + names(f) + '.',
+          people: f, dates: [d.date] }, f.map(pi => [pi, di]), [di]);
+    });
+
     // Regras pontuais
     expandFixed(rules).forEach(f => {
       const pi = findIdx(people, f.name), di = dayIdx[f.date];
@@ -726,7 +739,7 @@ footer{color:var(--muted);font-size:12px;text-align:center}
           add({ rule: 'jornada', sev: 'erro', title: fmtW(d.date) + ': ' + (c.RED.length ? c.RED.length + ' em reduzido 08–13h (não é mais usado)' : c.INT.length + ' até 20h (deve ser exatamente 1)'),
             detail: 'Em sábado, domingo e feriado todos trabalham 08h às 18h (PL laranja) e exatamente 1 fica até 20h (XN). Em ' + fmtW(d.date) + ': até 20h ' + (names(c.INT) || 'ninguém') + (c.RED.length ? '; reduzido 08–13h (não é mais usado) ' + names(c.RED) : '') + (c.und.length ? '; sem cor de jornada ' + names(c.und) : '') + '.',
             people: c.INT.concat(c.RED, c.und), dates: [d.date] }, (c.INT.length > 1 ? c.INT : []).concat(c.RED, c.INT.length ? [] : c.und).map(pi => [pi, di]), [di]);
-        if (livre(d.date)) return;
+        if (livre(d.date) || normais.has(d.date)) return;
         if (k === 'util' && c.EST.length !== rules.estPorDia)
           add({ rule: 'jornada', sev: 'erro', over: Math.abs(c.EST.length - rules.estPorDia), title: fmtW(d.date) + ': ' + c.EST.length + ' em XN até 20h (meta ' + rules.estPorDia + ')',
             detail: 'Em ' + fmtW(d.date) + ' estão em XN (home office até 20h): ' + names(c.EST) + '. Todo dia útil precisa de exatamente ' + rules.estPorDia + ' até 20h.',
@@ -761,7 +774,7 @@ footer{color:var(--muted);font-size:12px;text-align:center}
     (function () {
       const semanas = {};
       days.forEach((d, di) => {
-        if (kind(d.date) !== 'util' || livre(d.date) || (rules.folgaLivre || []).includes(d.date.slice(5))) return;
+        if (kind(d.date) !== 'util' || livre(d.date) || normais.has(d.date) || (rules.folgaLivre || []).includes(d.date.slice(5))) return;
         const seg = addDays(d.date, -((dow(d.date) + 6) % 7));
         const f = people.map((p, pi) => grp(p) !== 'sup' && st(pi, di) === 'FOLGA' ? pi : -1).filter(x => x >= 0);
         (semanas[seg] = semanas[seg] || []).push({ d, di, f });
@@ -825,7 +838,7 @@ footer{color:var(--muted);font-size:12px;text-align:center}
     const conf = Math.max(0, Math.round(100 * (1 - errs / checks)));
     const groupsOf = people.map(p => grp(p));
     const jorM = jor;
-    return { issues, cellFlags, colFlags, counts, weekends, load, avg, streakInfo, kind, rules, conf, checks, casadas, coverage, groupsOf, presBy, holMin, holMax, jor: jorM, jcount };
+    return { normais, issues, cellFlags, colFlags, counts, weekends, load, avg, streakInfo, kind, rules, conf, checks, casadas, coverage, groupsOf, presBy, holMin, holMax, jor: jorM, jcount };
   }
 
   root.Escala = { expandFixed, blocosPara, aplicarFerias, audit, DEFAULT_RULES, GROUPS, JOR, groupOf, norm, dow, fmt, fmtW, addDays, short, isTech, WD };
@@ -871,8 +884,10 @@ footer{color:var(--muted);font-size:12px;text-align:center}
     const fx = E.expandFixed(rules);
     fx.forEach(f => { const pi = P.people.findIndex(p => E.norm(p.name).includes(E.norm(f.name))), di = P.days.findIndex(d => d.date === f.date); if (pi < 0 || di < 0 || !P.generated || P.people[pi].st[di] === 'FERIAS') return; const q = P.people[pi];
       if (f.status === 'FOLGA') { q.st[di] = 'FOLGA'; q.jr[di] = null; } else if (f.status === 'TRABALHA') { if (kind(di) === 'util') { q.st[di] = 'PL'; q.jr[di] = 'PRES'; } else { q.st[di] = 'PRESENTE'; q.jr[di] = 'NOR'; } } });
+    const nrm = new Set(); (rules.diasNormais || []).forEach(f => P.days.forEach((d, di) => { if (f && d.date >= f.from && d.date <= f.to && E.dow(d.date) % 6 !== 0 && !d.hol) nrm.add(di); }));
+    if (P.generated) P.people.forEach((q, pi) => { if (isSup(pi)) return; nrm.forEach(di => { if (q.st[di] !== 'FERIAS') { q.st[di] = 'PL'; q.jr[di] = 'PRES'; } }); });
     const fixed = new Set(fx.filter(f => f.status !== 'TRABALHA').map(f => { const pi = P.people.findIndex(p => E.norm(p.name).includes(E.norm(f.name))), di = P.days.findIndex(d => d.date === f.date); return pi + ':' + di; }));
-    P.people.forEach((q, pi) => q.st.forEach((s, di) => { if (s === 'FERIAS') fixed.add(pi + ':' + di); }));
+    P.people.forEach((q, pi) => q.st.forEach((s, di) => { if (s === 'FERIAS' || (!isSup(pi) && nrm.has(di))) fixed.add(pi + ':' + di); }));
     const opts1 = (pi, di) => { const k = kind(di); if (isSup(pi)) return k === 'util' ? [['PL', null], ['FOLGA', null]] : [['PRESENTE', null], ['FOLGA', null]];
       if (k === 'util') return [['PL', 'PRES'], ['PL', 'HO'], ['PL', 'EST']].concat(!rules.folgaUtilRegra || E.dow(P.days[di].date) === 1 ? [['FOLGA', null]] : []);
       return [['PRESENTE', 'NOR'], ['PRESENTE', 'INT'], ['FOLGA', null]]; };
@@ -950,7 +965,7 @@ const E = window.Escala;
 const $ = s => document.querySelector(s);
 const store = { get(k, d) { try { const v = localStorage.getItem('escalaGpon.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
                set(k, v) { try { localStorage.setItem('escalaGpon.' + k, JSON.stringify(v)); } catch (e) {} } };
-const RULE_NAMES = { consec: 'Dias seguidos', sab: 'Sábado', dom: 'Domingo', fer: 'Feriado', folgaSD: 'Folga Sáb/Dom', folgaDS: 'Folga Dom/Seg', casada: 'Folgas casadas', par: 'Duplas', sup: 'Cobertura Planilhas', pontual: 'Regra pontual', folgaUtil: 'Folga em dia útil', folgas: 'Quantidade de folgas', jornada: 'Jornadas', codigo: 'Códigos', equil: 'Equilíbrio' };
+const RULE_NAMES = { normais: 'Dias de trabalho normal', consec: 'Dias seguidos', sab: 'Sábado', dom: 'Domingo', fer: 'Feriado', folgaSD: 'Folga Sáb/Dom', folgaDS: 'Folga Dom/Seg', casada: 'Folgas casadas', par: 'Duplas', sup: 'Cobertura Planilhas', pontual: 'Regra pontual', folgaUtil: 'Folga em dia útil', folgas: 'Quantidade de folgas', jornada: 'Jornadas', codigo: 'Códigos', equil: 'Equilíbrio' };
 const GCOL = { atend: '#0b6e8e', monit: '#7b5ea7', plan: '#1f8a5b', novato: '#b7791f', sup: '#5d6b77' };
 const MES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 
@@ -987,6 +1002,11 @@ if (!store.get('mig9', 0)) {
 }
 // 05/12: sábado 7; domingo/feriado 1 monitoramento + 2 atendimento; duplas novas; apoio do Leandro; 2 XN + 1 home por dia útil
 // 05/12: Rhonis folga no Ano Novo (atualiza os blocos salvos no navegador)
+// 06/12: 14, 15 e 16/12 todos trabalham normalmente (5x2 começa depois)
+if (!store.get('mig12', 0)) {
+  state.rules.diasNormais = JSON.parse(JSON.stringify(E.DEFAULT_RULES.diasNormais));
+  if (store.get('rules2', null)) store.set('rules2', state.rules); store.set('mig12', 1);
+}
 if (!store.get('mig11', 0)) {
   state.rules.blocos = JSON.parse(JSON.stringify(E.DEFAULT_RULES.blocos));
   if (store.get('rules2', null)) store.set('rules2', state.rules); store.set('mig11', 1);
@@ -1148,7 +1168,7 @@ function renderGrid() {
     h += '</tr>';
   });
   // dias dos blocos de Natal/Ano Novo seguem os blocos fixos: contagens ficam neutras (sem vermelho)
-  const LIV = new Set((r.rules.blocos || []).filter(b => b.livre).flatMap(b => b.dates));
+  const LIV = new Set((r.rules.blocos || []).filter(b => b.livre).flatMap(b => b.dates).concat([...r.normais]));
   h += '</tbody><tfoot><tr><td class="nm">Trabalhando</td>';
   cols.forEach(({ di, k }) => {
     const c = r.counts[di].PRESENTE + (k === 'util' ? r.counts[di].PL : 0);
@@ -1260,6 +1280,7 @@ function renderRules() {
   const dl = { sab: 'Sáb', dom: 'Dom', fer: 'Fer', util: 'Útil' };
   const pairs = R.pairs.map((pr, i) => `<div style="font-size:13px"><b>${esc(pr.a)} × ${esc(pr.b)}</b><br><label><input type="checkbox" data-pair="${i}" data-pnf="1" ${pr.nuncaFolga !== false ? 'checked' : ''}> nunca folgam juntos</label>, exceto em: ${Object.keys(dl).map(k => `<label><input type="checkbox" data-pair="${i}" data-pfo="${k}" ${(pr.folgaOk || {})[k] ? 'checked' : ''}> ${dl[k]}</label>`).join(' ')}<br>só 1 trabalha em: ${Object.keys(dl).map(k => `<label><input type="checkbox" data-pair="${i}" data-pd="${k}" ${(pr.umSo || {})[k] ? 'checked' : ''}> ${dl[k]}</label>`).join(' ')}</div>`).join('');
   const dBR = iso => iso ? iso.slice(8) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : '';
+  const normaisL = (R.diasNormais || []).map((f, i) => `<div class="row" style="font-size:13px;justify-content:space-between"><span>Todos trabalham de <b>${dBR(f.from)}</b> a <b>${dBR(f.to)}</b></span><button class="chip" type="button" data-dndel="${i}">Remover</button></div>`).join('') || '<span class="muted" style="font-size:12.5px">Nenhum período</span>';
   const ferias = (R.ferias || []).map((f, i) => `<div class="row" style="font-size:13px;justify-content:space-between"><span><b>${esc(f.name)}</b> de ${dBR(f.from)} a ${dBR(f.to)}</span><button class="chip" type="button" data-fedel="${i}">Remover</button></div>`).join('') || '<span class="muted" style="font-size:12.5px">Ninguém de férias cadastrado</span>';
   const fixed = R.fixed.map((f, i) => `<div class="row" style="font-size:13px"><span>${esc(f.name)} ${f.status} em ${E.fmtW(f.date)}</span><button class="chip" type="button" data-fxdel="${i}">Remover</button></div>`).join('') || '<span class="muted" style="font-size:12.5px">Nenhuma</span>';
   $('#rulesForm').innerHTML = `
@@ -1268,6 +1289,9 @@ function renderRules() {
     <div class="rg"><b>Feriados</b>${num('holAtend', 'do Atendimento (exatamente)')}${num('holMonit', 'do Monitoramento (exatamente)')}${num('holPlan', 'de Planilhas, intercalando Leandro e Paulo')}</div>
     <div class="rg"><b>Quantidade de folgas</b>${num('folgasMin', 'folgas no mínimo por pessoa (período de 31 dias)')}${num('folgasMax', 'folgas no máximo por pessoa')}${num('folgaUtilDia', 'técnico(s) de folga por dia útil (seg a sex)')}${num('folgaUtilMax', 'de folga, no máximo, nos dias de folga dupla')}${num('folgaDuplaSemana', 'dias por semana que podem ter folga dupla')}<label><input type="checkbox" id="r_fu" ${R.folgaUtilRegra ? 'checked' : ''}> Só permitir folga em dia útil na segunda-feira da folga casada Dom+Seg</label></div>
     <div class="rg"><b>Folgas casadas</b>${num('folgaSabDom', 'Sáb+Dom (100%) por fim de semana')}${num('folgaDomSeg', 'Dom+Seg (estendida) por fim de semana')}${num('casadaMin', 'mínimo por colaborador no período')}${num('casada100Max', 'máximo de Sáb+Dom por colaborador')}</div>
+    <div class="rg"><b>Dias de trabalho normal</b>${normaisL}
+      <div class="row"><label class="row" style="gap:4px">de <input type="date" id="dnFrom" style="padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--surface)" aria-label="Início"></label><label class="row" style="gap:4px">até <input type="date" id="dnTo" style="padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--surface)" aria-label="Fim"></label><button class="chip" type="button" id="dnAdd">Adicionar</button></div>
+      <span class="muted" style="font-size:12px">Nesses dias úteis todos os técnicos trabalham em PL presencial, sem folga e sem exigir XN ou home office. A escala 5x2 vale a partir do dia seguinte. Férias continuam valendo.</span></div>
     <div class="rg"><b>Férias</b>${ferias}
       <div class="row"><select id="feName" aria-label="Colaborador de férias">${P.people.map(p => `<option>${esc(p.name.split(' ')[0].toUpperCase())}</option>`).join('')}</select><label class="row" style="gap:4px">de <input type="date" id="feFrom" style="padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--surface)" aria-label="Início das férias"></label><label class="row" style="gap:4px">até <input type="date" id="feTo" style="padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--surface)" aria-label="Fim das férias"></label><button class="chip" type="button" id="feAdd">Adicionar</button></div>
       <span class="muted" style="font-size:12px">Nos dias de férias a célula vira FE (lilás) em todos os períodos, inclusive os da planilha. A pessoa não conta como presente nem como folga, e fica fora das regras de folga casada, quantidade de folgas, equilíbrio e blocos de Natal.</span></div>
@@ -1537,6 +1561,13 @@ $('#rulesForm').addEventListener('change', e => {
 $('#rulesForm').addEventListener('click', e => {
   const t = e.target;
   if (t.dataset.fxdel) { state.rules.fixed.splice(+t.dataset.fxdel, 1); saveRules(); }
+  if (t.dataset.dndel) { state.rules.diasNormais.splice(+t.dataset.dndel, 1); saveRules(); toast('Período removido.'); }
+  if (t.id === 'dnAdd') {
+    const a = $('#dnFrom').value, b = $('#dnTo').value;
+    if (!a || !b) { toast('Informe o início e o fim.'); return; }
+    if (b < a) { toast('O fim é antes do início.'); return; }
+    state.rules.diasNormais = (state.rules.diasNormais || []).concat([{ from: a, to: b }]); saveRules(); toast('Período de trabalho normal cadastrado.');
+  }
   if (t.dataset.fedel) { const f = state.rules.ferias.splice(+t.dataset.fedel, 1)[0]; saveRules(); toast('Férias de ' + f.name + ' removidas.'); }
   if (t.id === 'feAdd') {
     const a = $('#feFrom').value, b = $('#feTo').value, nm = $('#feName').value;
@@ -1684,6 +1715,7 @@ REGRAS:
 8b. Cada pessoa tem de ${R.folgasMin} a ${R.folgasMax} folgas no período (31 dias). Folga em dia útil (seg a sex): no máximo ${R.folgaUtilDia} técnico de folga por dia; em até ${R.folgaDuplaSemana} dias de cada semana pode haver ${R.folgaUtilMax}.${R.folgaUtilRegra ? ' Além disso, folga em dia útil só é permitida na segunda-feira de uma folga casada Domingo+Segunda.' : ''}
 8. Cada colaborador precisa de pelo menos ${R.casadaMin} folga casada no período e no máximo ${R.casada100Max} folgas Sáb+Dom.
 9. Regras pontuais: ${R.fixed.map(f => f.name + ' ' + f.status + ' em ' + E.fmt(f.date)).join('; ') || 'nenhuma'}.
+9c. Dias de trabalho normal: ${(R.diasNormais || []).map(f => E.fmt(f.from) + ' a ' + E.fmt(f.to)).join('; ') || 'nenhum'}. Nesses dias úteis TODOS os técnicos trabalham em PL presencial (sem folga, sem XN e sem home office); a escala 5x2 só vale depois. Não mude esses dias.
 9b. Férias (FE na escala; a pessoa não trabalha nem folga, e esses dias não podem ser trocados): ${(R.ferias || []).map(f => f.name + ' de ' + E.fmt(f.from) + ' a ' + E.fmt(f.to)).join('; ') || 'ninguém'}.
 10. Jornadas: ${R.jornadaOn ? 'em todo dia útil exatamente ' + R.estPorDia + ' em PE (XN, home office até 20h) e exatamente ' + R.hoPorDia + ' em HO (PL verde, home office até 18h); os demais em PL (presencial até 18h). Em todo sábado, domingo e feriado (inclusive Natal e Ano Novo) todos em PN (PL laranja, 08–18h) e EXATAMENTE 1 em PI (XN, até 20h). Distribua PE, PI e HO de forma justa entre os técnicos.' : 'cobertura até 20h não está sendo conferida.'} Ao sugerir trocas, use os códigos PL, HO, PE, PI, PN ou FOLGA (XN também é aceito: vale como PE em dia útil e PI no fim de semana).`;
 }
