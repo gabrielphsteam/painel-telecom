@@ -270,6 +270,7 @@ footer{color:var(--muted);font-size:12px;text-align:center}
         <span style="flex:1;min-width:220px"><b>Rascunho do próximo período.</b> Gere uma versão automática, ajuste à mão ou peça à IA, e baixe o Excel quando estiver pronto. Feriados nacionais já marcados; clique no dia para marcar ou desmarcar outro.</span>
         <button class="btn primary" type="button" id="btnSolve">Gerar rascunho automático</button>
         <button class="btn" type="button" id="btnDelDraft">Apagar rascunho</button>
+        <span id="carryNote" style="flex-basis:100%;font-size:12.5px"></span>
       </div>
       <div class="gridbox"><table class="g" id="grid"></table></div>
       <p class="muted" style="font-size:12.5px;margin:8px 0 0">Clique no nome para ver o histórico do colaborador, ou no dia para ver quem está escalado. A contagem de presentes considera só técnicos (o supervisor fica fora).</p>
@@ -1088,6 +1089,14 @@ function renderHeader() {
   $('#ttl').textContent = 'Escala GPON · ' + periodLabel(P);
   $('#sub').textContent = P.people.length + ' colaboradores · ' + P.days.length + ' dias · ' + (P.title || '');
   $('#draftBar').style.display = P.generated ? 'flex' : 'none';
+  if (P.generated) {
+    // continuidade: quem chega do período anterior já trabalhando, e o limite que vale para eles
+    const r = state.res, prev = E.addDays(P.days[0].date, -1), lim = r.rules.maxConsec;
+    const carry = P.people.map((p, pi) => ({ n: E.short(p.name), c: r.streakInfo[pi].carry })).filter(x => x.c > 0).sort((a, b) => b.c - a.c);
+    const alto = carry.filter(x => x.c >= Math.min(lim, 6));
+    $('#carryNote').innerHTML = (carry.length ? 'Chegam de <b>' + E.fmt(prev) + '</b> com dias seguidos de trabalho: ' + carry.map(x => (x.c >= lim ? '<b style="color:var(--err)">' : '<b>') + esc(x.n) + ' ' + x.c + '</b>').join(' · ') + '. Limite nas Regras: <b>' + lim + '</b> dias seguidos.' : 'Todos chegam descansados de ' + E.fmt(prev) + '.')
+      + (lim < E.DEFAULT_RULES.maxConsec && alto.length ? ' <b style="color:var(--err)">O limite está abaixo do padrão (' + E.DEFAULT_RULES.maxConsec + '): por isso ' + alto.map(x => esc(x.n)).join(' e ') + ' folgam logo no 1º dia. Ajuste em Regras → Fadiga.</b>' : '');
+  }
   const nx = state.base.findIndex(Q => Q.days[0].date > P.days[P.days.length - 1].date);
   $('#btnNext').textContent = nx >= 0 ? 'Ir para o próximo período' : 'Criar próximo período';
   const seg = $('#perSeg'); seg.innerHTML = '';
