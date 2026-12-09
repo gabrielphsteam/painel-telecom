@@ -1618,7 +1618,16 @@ const blHas = () => S.filters.some(f => f.op === 'key' && f.key === 'blk');
 function blSync(force) {
   const F = S.blF = S.blF || blDef();
   S.filters = S.filters.filter(f => !(f.op === 'key' && f.key === 'blk'));
-  if (force || !blIsDef(F)) S.filters.push({ col: 'Backlog', op: 'key', key: 'blk', val: blLabel(F) });
+  if (force || !blIsDef(F)) {
+    /* o Backlog independe da barra de cima: tira o que ficaria cortando as BAs na aba Dados (situação de potência, datas, busca e outros filtros de coluna) */
+    const R = TR();
+    S.filters = S.filters.filter(f => R.macro && f.col === R.macro);
+    S.search = ''; const sb = $('#search'); if (sb) sb.value = '';
+    S.dateFrom = S.dateTo = null; ['#dateFrom', '#dateTo'].forEach(q => { const e = $(q); if (e) e.value = ''; });
+    if (S.tel) S.tel.naf = '';
+    S.filters.push({ col: 'Backlog', op: 'key', key: 'blk', val: blLabel(F) });
+    buildTelBar();
+  }
   S.page = 1; applyFilters(); renderChips();
 }
 function blGo() { blSync(); renderActive(); }
