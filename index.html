@@ -474,7 +474,7 @@ function loadData(aoa, name, quiet) {
   normRiscoAoa(aoa);
   const ds = buildDataset(aoa);
   S.rows = ds.rows; S.cols = ds.cols; S.file = name;
-  S.filters = []; S.search = ''; S.dateFrom = S.dateTo = null; S.page = 1; S.sort = { col: null, dir: 1 }; S.gran = 'auto';
+  S.filters = []; S.blF = blDef(); S.search = ''; S.dateFrom = S.dateTo = null; S.page = 1; S.sort = { col: null, dir: 1 }; S.gran = 'auto';
   $('#search').value = '';
   // coluna de data principal
   let best = null, bs = -1;
@@ -538,7 +538,7 @@ function addFilter(f, fromChart) {
   if (!S.filters.some(x => x.col === f.col && x.op === f.op && x.val === f.val)) S.filters.push(f);
   S.page = 1; refresh();
 }
-function rmFilter(i) { S.filters.splice(i, 1); S.page = 1; refresh(); }
+function rmFilter(i) { const f = S.filters[i]; if (f && f.op === 'key' && f.key === 'blk') S.blF = blDef(); S.filters.splice(i, 1); S.page = 1; refresh(); }
 function testF(r, f) {
   const raw = r[f.col], v = f.val;
   switch (f.op) {
@@ -639,7 +639,7 @@ function renderActive() {
   ({ dashboard: renderDashboard, tabela: renderTable, comparativo: renderComp, painel: renderPainel, ofensores: renderOfensores, reinc: renderReinc, controle: renderControle, risco: renderRisco, entrantes: renderEntrantes, jumper: renderJumper, backlog: renderBacklog, pos: renderPos })[S.tab]();
 }
 function clearAll() {
-  S.filters = []; S.search = ''; S.dateFrom = S.dateTo = null; $('#search').value = ''; $('#dateFrom').value = ''; $('#dateTo').value = ''; S.page = 1; refresh();
+  S.filters = []; S.blF = blDef(); S.search = ''; S.dateFrom = S.dateTo = null; $('#search').value = ''; $('#dateFrom').value = ''; $('#dateTo').value = ''; S.page = 1; refresh();
 }
 
 /* ============================================================
@@ -1592,11 +1592,40 @@ function blOk(x, F, skip) {
   if (skip !== 'mass' && F.mass && (F.mass === '1') !== x.mass) return false;
   return true;
 }
-function blSet(k, v) { const F = S.blF; F[k] = (F[k] === v) ? '' : v; renderActive(); }
-function blMin(v) { S.blF.min = v; renderActive(); }
-function blCell(op, band) { const F = S.blF; if (F.op === op && F.band === band) { F.op = ''; F.band = ''; } else { F.op = op; F.band = band; } renderActive(); }
-function blSop(setor, op) { const F = S.blF; if (F.setor === setor && F.op === op) { F.setor = ''; F.op = ''; } else { F.setor = setor; F.op = op; } renderActive(); }
-function blClear() { S.blF = blDef(); renderActive(); }
+function blSet(k, v) { const F = S.blF; F[k] = (F[k] === v) ? '' : v; blGo(); }
+function blMin(v) { S.blF.min = v; blGo(); }
+function blCell(op, band) { const F = S.blF; if (F.op === op && F.band === band) { F.op = ''; F.band = ''; } else { F.op = op; F.band = band; } blGo(); }
+function blSop(setor, op) { const F = S.blF; if (F.setor === setor && F.op === op) { F.setor = ''; F.op = ''; } else { F.setor = setor; F.op = op; } blGo(); }
+function blClear() { S.blF = blDef(); blGo(); }
+/* Espelha os filtros do Backlog na aba Dados (e no resto do painel): um filtro "key" 'blk' que usa a mesma regra do Backlog */
+const blIsDef = F => { const d = blDef(); return Object.keys(d).every(k => F[k] === d[k]); };
+function blLabel(F) {
+  const p = []; if (F.op) p.push(F.op); if (F.band) { const b = BL_B.find(z => z.id === F.band); if (b) p.push(b.t); }
+  p.push(F.min ? 'mais de ' + F.min + 'h' : 'todas as abertas');
+  if (F.setor) p.push(F.setor); if (F.pon) p.push(F.pon); if (F.cdo) p.push(F.cdo);
+  if (F.naf) p.push(BL_NAF[F.naf]); if (F.est) p.push(F.est);
+  if (F.rein) p.push(F.rein === '1' ? 'reincidentes' : 'não reincidentes'); if (F.mass) p.push(F.mass === '1' ? 'massivo' : 'sem massivo');
+  return p.join(' · ');
+}
+function blMatchSet() {
+  const F = S.blF || blDef(), sig = JSON.stringify(F), c = S.blCache;
+  if (c && c.rows === S.rows && c.sig === sig) return c.set;
+  const set = new Set(); blRows().D.forEach(x => { if (blOk(x, F)) set.add(x.ba); });
+  S.blCache = { rows: S.rows, sig, set }; return set;
+}
+KEYFN.blk = r => { const F = S.blF; return F && blMatchSet().has(r[TR().ba]) ? blLabel(F) : ''; };
+const blHas = () => S.filters.some(f => f.op === 'key' && f.key === 'blk');
+function blSync(force) {
+  const F = S.blF = S.blF || blDef();
+  S.filters = S.filters.filter(f => !(f.op === 'key' && f.key === 'blk'));
+  if (force || !blIsDef(F)) S.filters.push({ col: 'Backlog', op: 'key', key: 'blk', val: blLabel(F) });
+  S.page = 1; applyFilters(); renderChips();
+}
+function blGo() { blSync(); renderActive(); }
+function blVerDados() {
+  blSync(true); S.tab = 'tabela'; buildTabs(); refresh(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  toast('Dados filtrados pelo Backlog: ' + blLabel(S.blF) + ' · para tirar, clique no × do filtro');
+}
 function blDetalhe(ba) {
   const { D, ext } = blRows(), x = D.find(z => z.ba === ba); if (!x) return;
   const old = document.getElementById('blOv'); if (old) old.remove();
@@ -1612,6 +1641,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') { const o = 
 function renderBacklog() {
   const el = $('#v-backlog'), R = TR();
   S.blF = S.blF || blDef(); const F = S.blF;
+  if (!blIsDef(F) && !blHas()) blSync();
   const { D, ext } = blRows();
   let h = bandTitle('BACKLOG · REPAROS ANTIGOS (+24h · +48h · +72h · +7 dias)', (ext ? 'Atualizado: ' + fmtEnviada(ext) + ' · ' : '') + 'idade desde a abertura da BA · clique em card, faixa, setor, PON, CDOE ou linha para filtrar · independe dos filtros da barra de cima');
   if (!D.length) { el.innerHTML = h + `<div class="card p-8 text-center text-slate-500">Carregue a extração de reparos (precisa da coluna dh_abertura_ba) para ver o backlog.</div>`; return; }
@@ -1619,7 +1649,7 @@ function renderBacklog() {
   const ch = []; ['op', 'setor', 'pon', 'cdo', 'naf', 'est', 'rein', 'mass'].forEach(k => { if (F[k]) ch.push([k, BL_QL[k] + ': ' + (k === 'naf' ? BL_NAF[F.naf] : k === 'rein' ? (F.rein === '1' ? 'Reincidentes' : 'Não reincidentes') : k === 'mass' ? (F.mass === '1' ? 'só massivo (manutenção)' : 'sem massivo (operação)') : F[k])]); });
   if (F.band) ch.push(['band', 'Faixa: ' + BL_B.find(b => b.id === F.band).t]);
   if (F.min !== 24) ch.push(['min', 'Idade: ' + (F.min ? 'mais de ' + F.min + 'h' : 'todas as BAs abertas')]);
-  h += `<div class="flex flex-wrap items-center gap-2 mb-3 text-xs text-slate-500 min-h-[1.75rem]">${ch.length ? 'Filtros:' + ch.map(c => `<span onclick="${c[0] === 'min' ? 'blMin(24)' : `blSet('${c[0]}','${c[0] === 'band' ? F.band : F[c[0]]}')`}" class="cursor-pointer rounded-full px-3 py-1 font-semibold text-white" style="background:#2563eb">${esc(c[1])} ×</span>`).join('') + `<span onclick="blClear()" class="cursor-pointer underline font-semibold" style="color:#2563eb">limpar tudo</span>` : 'Nenhum filtro ativo · mostrando o backlog acima de 24h'}</div>`;
+  h += `<div class="flex flex-wrap items-center gap-2 mb-3 text-xs text-slate-500 min-h-[1.75rem]">${ch.length ? 'Filtros:' + ch.map(c => `<span onclick="${c[0] === 'min' ? 'blMin(24)' : `blSet('${c[0]}','${c[0] === 'band' ? F.band : F[c[0]]}')`}" class="cursor-pointer rounded-full px-3 py-1 font-semibold text-white" style="background:#2563eb">${esc(c[1])} ×</span>`).join('') + `<span onclick="blClear()" class="cursor-pointer underline font-semibold" style="color:#2563eb">limpar tudo</span>` : 'Nenhum filtro ativo · mostrando o backlog acima de 24h'}<button onclick="blVerDados()" class="ml-auto rounded-full px-3 py-1 font-semibold text-white" style="background:#14284b">Ver estas ${D.filter(x => blOk(x, F)).length} BAs em Dados →</button></div>`;
   // cards cumulativos (respeitam os outros filtros)
   const BM = D.filter(x => blOk(x, F, 'min'));
   const card = ([m, t, cor]) => { const a = BM.filter(x => x.h > m), n = a.filter(x => x.cp === 'NIO').length; return `<div onclick="blMin(${m})" title="Clique para ver só esta faixa de idade" class="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-sm cursor-pointer transition hover:shadow-md ${F.min === m ? 'ring-2 ring-blue-500' : ''}"><div class="text-white text-center text-[11px] font-bold tracking-wide py-1.5" style="background:${cor}">${t}</div><div class="text-center py-3 bg-white dark:bg-slate-900"><div class="text-4xl font-extrabold" style="color:${cor}">${fmt(a.length)}</div><div class="text-[11px] text-slate-500">${n} NIO · ${a.length - n} TIM</div></div></div>`; };
@@ -2059,7 +2089,7 @@ function stateSnapshot() {
   return { tab: S.tab, filters: JSON.parse(JSON.stringify(S.filters)), search: S.search, tel: S.tel ? { on: S.tel.on, naf: S.tel.naf, thr: S.tel.thr, openOnly: S.tel.openOnly, topN: S.tel.topN, snapDate: S.tel.snapDate, snapSlot: S.tel.snapSlot } : null };
 }
 function stateRestore(k) {
-  S.filters = k.filters.filter(f => f.op === 'key' || col(f.col)); S.search = k.search; $('#search').value = k.search;
+  S.filters = k.filters.filter(f => (f.op === 'key' && f.key !== 'blk') || col(f.col)); S.blF = blDef(); S.search = k.search; $('#search').value = k.search;
   if (S.tel && k.tel) { Object.assign(S.tel, k.tel); updateModeBtn(); buildTelBar(); }
   S.tab = k.tab; buildTabs(); refresh();
 }
