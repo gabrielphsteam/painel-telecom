@@ -1574,8 +1574,9 @@ function blRows() {
   if (ext == null) ext = Date.now();
   for (const r of baseRows()) {
     const cp = R.cp ? r[R.cp] : ''; if (R.cp && cp !== 'TIM' && cp !== 'NIO') continue;
-    const ab = r.__d && r.__d[R.ab]; if (ab == null) continue;
-    D.push({ ba: r[R.ba], cp, setor: r[R.setor] || '—', est: r[R.estado] || '—', estacao: R.estacao ? (r[R.estacao] || '') : '', pon: facilKey(r), cdo: oltCdoKey(r), ab, h: (ext - ab) / 36e5, naf: nafClass(r), rein: R.r7q ? (numOf(r, R.r7q) || 0) > 0 : false, risco: isRisco(r), mass: isMassivo(r), com: R.mc ? (r[R.mc] || '') : '' });
+    const abBA = r.__d && r.__d[R.ab], abOS = R.abos && r.__d ? r.__d[R.abos] : null;
+    const ab = abOS != null ? abOS : abBA; if (ab == null) continue; // idade do backlog = abertura da OS (fallback: abertura da BA)
+    D.push({ ba: r[R.ba], cp, setor: r[R.setor] || '—', est: r[R.estado] || '—', estacao: R.estacao ? (r[R.estacao] || '') : '', pon: facilKey(r), cdo: oltCdoKey(r), ab, abBA, h: (ext - ab) / 36e5, naf: nafClass(r), rein: R.r7q ? (numOf(r, R.r7q) || 0) > 0 : false, risco: isRisco(r), mass: isMassivo(r), com: R.mc ? (r[R.mc] || '') : '' });
   }
   return { D, ext };
 }
@@ -1640,7 +1641,7 @@ function blDetalhe(ba) {
   const old = document.getElementById('blOv'); if (old) old.remove();
   const ov = document.createElement('div'); ov.id = 'blOv';
   ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px';
-  const dl = [['Operadora', x.cp], ['Setor', x.setor], ['Estação', x.estacao], ['Facilidade (OLT : PON)', x.pon], ['CDOE / CDOI', x.cdo], ['Aberta em', fmtEnviada(x.ab)], ['Idade', blIdade(x.h)], ['Estado da BA', x.est], ['Situação NAF', BL_NAF[x.naf]], ['Reincidente 7D', x.rein ? 'Sim' : 'Não'], ['Massivo (manutenção)', x.mass ? 'Sim · comunicado ' + x.com : 'Não'], ['Área de risco', x.risco ? 'Sim' : 'Não']];
+  const dl = [['Operadora', x.cp], ['Setor', x.setor], ['Estação', x.estacao], ['Facilidade (OLT : PON)', x.pon], ['CDOE / CDOI', x.cdo], ['OS aberta em', fmtEnviada(x.ab)], ['BA aberta em', x.abBA != null ? fmtEnviada(x.abBA) : '—'], ['Idade (pela OS)', blIdade(x.h)], ['Estado da BA', x.est], ['Situação NAF', BL_NAF[x.naf]], ['Reincidente 7D', x.rein ? 'Sim' : 'Não'], ['Massivo (manutenção)', x.mass ? 'Sim · comunicado ' + x.com : 'Não'], ['Área de risco', x.risco ? 'Sim' : 'Não']];
   ov.innerHTML = `<div class="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-2xl shadow-2xl p-5 w-full" style="max-width:28rem"><div class="flex justify-between items-center mb-3"><div class="font-extrabold text-base">${esc(x.ba)}</div><button class="text-slate-400 hover:text-slate-700 text-lg leading-none" onclick="document.getElementById('blOv').remove()">✕</button></div><div class="grid gap-y-1.5 text-sm" style="grid-template-columns:10rem 1fr">${dl.map(([k, v]) => `<div class="text-slate-500">${k}</div><div class="font-semibold" ${k === 'Idade' ? `style="color:${blCor(x.h)}"` : ''}>${esc(v || '—')}</div>`).join('')}</div></div>`;
   ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
   document.body.appendChild(ov);
