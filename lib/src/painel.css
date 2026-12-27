@@ -1,0 +1,17 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+  @layer components {
+    .card { @apply bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm; }
+    .btn { @apply inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-sm font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition whitespace-nowrap; }
+    .btn-primary { @apply bg-indigo-600 text-white border-indigo-600 hover:bg-indigo-500 dark:bg-indigo-600 dark:hover:bg-indigo-500 dark:border-indigo-600; }
+    .inp { @apply px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 min-w-0; }
+    .tabbtn { @apply px-4 py-2 text-sm font-medium rounded-xl whitespace-nowrap text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition; }
+    .tabbtn.active { @apply bg-indigo-600 text-white hover:bg-indigo-600 dark:hover:bg-indigo-600; }
+    .badge { @apply inline-block px-2 py-0.5 rounded-full text-xs font-medium; }
+    .lbl { @apply text-xs font-medium text-slate-500 dark:text-slate-400 mb-1 block; }
+  }
+  th.sortable { cursor: pointer; user-select: none; }
+  ::-webkit-scrollbar { height: 8px; width: 8px; }
+  ::-webkit-scrollbar-thumb { background: #94a3b855; border-radius: 8px; }
+  @media print { header, #filters, nav { display: none !important; } }
